@@ -47,16 +47,22 @@
     }
 
     .pill {
-      background: rgba(15, 23, 42, 0.72);
+      background: rgba(15, 23, 42, 0.75);
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       border-radius: 999px;
       padding: 8px 16px;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 14px;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
       backdrop-filter: blur(8px);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+
+    .hud-right {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
     }
 
     .btn {
@@ -73,18 +79,52 @@
     }
 
     .btn-dark {
-      background: rgba(15, 23, 42, 0.78);
+      background: rgba(15, 23, 42, 0.8);
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 14px;
-      padding: 10px 18px;
+      padding: 10px 16px;
       font-size: 14px;
       backdrop-filter: blur(8px);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
     }
 
     .btn-dark:hover {
       filter: brightness(1.12);
+    }
+
+    .power-bar {
+      position: fixed;
+      bottom: 24px;
+      left: 20px;
+      z-index: 15;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.78);
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
+      min-width: 150px;
+    }
+
+    .power-bar.active {
+      display: flex;
+    }
+
+    .power-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .power-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #38bdf8, #facc15);
     }
 
     .menu-overlay {
@@ -96,7 +136,7 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      background: radial-gradient(circle at center, rgba(15, 23, 42, 0.12) 0%, rgba(15, 23, 42, 0.45) 100%);
+      background: radial-gradient(circle at center, rgba(15, 23, 42, 0.12) 0%, rgba(15, 23, 42, 0.48) 100%);
     }
 
     .menu-overlay.hidden {
@@ -121,7 +161,7 @@
       font-weight: 600;
       text-align: center;
       text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
-      margin-bottom: 24px;
+      margin-bottom: 22px;
       padding: 0 12px;
     }
 
@@ -141,12 +181,19 @@
       filter: brightness(1.06);
     }
 
+    .badges-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
     .hoverboard-badge {
-      background: rgba(15, 23, 42, 0.78);
+      background: rgba(15, 23, 42, 0.8);
       color: #fde68a;
       border: 1px solid rgba(251, 191, 36, 0.45);
       border-radius: 999px;
-      padding: 8px 18px;
+      padding: 8px 16px;
       font-size: 13px;
       font-weight: 700;
       backdrop-filter: blur(8px);
@@ -158,23 +205,23 @@
       left: 50%;
       transform: translateX(-50%);
       display: flex;
-      gap: 12px;
+      gap: 10px;
       z-index: 25;
-      width: min(92vw, 540px);
+      width: min(94vw, 600px);
     }
 
     .bottom-nav .btn-dark {
       flex: 1;
       text-align: center;
-      padding: 12px 10px;
-      font-size: 14px;
+      padding: 12px 8px;
+      font-size: 13px;
     }
 
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 40;
-      background: rgba(2, 6, 23, 0.72);
+      background: rgba(2, 6, 23, 0.75);
       backdrop-filter: blur(6px);
       display: none;
       align-items: center;
@@ -187,7 +234,9 @@
     }
 
     .modal-card {
-      width: min(94vw, 440px);
+      width: min(94vw, 460px);
+      max-height: 85vh;
+      overflow-y: auto;
       background: #0f172a;
       color: #f8fafc;
       border: 1px solid rgba(255, 255, 255, 0.14);
@@ -231,16 +280,51 @@
       border-bottom: none;
     }
 
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .board-chip {
+      background: rgba(255, 255, 255, 0.06);
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .board-chip.selected {
+      border-color: #4ade80;
+      background: rgba(74, 222, 128, 0.14);
+    }
+
+    .board-swatch {
+      width: 28px;
+      height: 10px;
+      border-radius: 999px;
+      margin: 0 auto 6px;
+    }
+
     .action-btn {
       background: #2563eb;
       color: #fff;
       border-radius: 10px;
       padding: 8px 14px;
       font-size: 13px;
+      white-space: nowrap;
     }
 
     .action-btn.gold {
       background: #d97706;
+    }
+
+    .action-btn.green {
+      background: #16a34a;
     }
 
     .action-btn:disabled {
@@ -277,6 +361,28 @@
       color: #fbbf24;
     }
 
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.9);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
     #status-tag {
       position: fixed;
       bottom: 6px;
@@ -294,25 +400,42 @@
 <body>
   <canvas id="game-canvas"></canvas>
 
+  <div id="toast" class="toast">Helicopter Activated!</div>
+
   <div class="hud-top">
     <div class="stats-group">
       <div class="pill">SCORE <span id="score-val">0</span></div>
       <div class="pill">COINS <span id="coins-val">0</span></div>
+      <div class="pill">HELI <span id="heli-hud-val">0</span></div>
     </div>
-    <button id="settings-btn" class="btn btn-dark">Settings</button>
+    <div class="hud-right">
+      <button id="hud-heli-btn" class="btn btn-dark" style="display:none;">🚁 Heli</button>
+      <button id="settings-btn" class="btn btn-dark">Settings</button>
+    </div>
+  </div>
+
+  <div id="power-bar" class="power-bar">
+    <div id="power-label" style="font-size:12px;font-weight:800;color:#38bdf8;">HELICOPTER BOOST</div>
+    <div class="power-track">
+      <div id="power-fill" class="power-fill"></div>
+    </div>
   </div>
 
   <div id="menu-overlay" class="menu-overlay">
     <div class="game-title">SURVEY SAFAR 3D</div>
-    <div class="controls-hint">Swipe or Arrow Keys to Move • Up / Space to Jump • Down to Roll</div>
+    <div class="controls-hint">Swipe / Arrows to Move • Up / Space to Jump • Down to Roll • H Board • C Heli</div>
     <button id="play-btn" class="btn play-btn">Press to Play</button>
-    <div id="menu-hoverboard" class="hoverboard-badge">Hoverboard: Ready (0)</div>
+    <div class="badges-row">
+      <div id="menu-hoverboard" class="hoverboard-badge">Hoverboard: Ready (1)</div>
+      <div id="menu-heli" class="hoverboard-badge" style="color:#7dd3fc;border-color:rgba(56,189,248,0.5);">Helicopter: Ready (1)</div>
+    </div>
   </div>
 
   <div id="bottom-nav" class="bottom-nav">
     <button id="top-run-btn" class="btn btn-dark">Top Run</button>
     <button id="me-btn" class="btn btn-dark">Me</button>
-    <button id="shop-btn" class="btn btn-dark">Shop</button>
+    <button id="shop-btn" class="btn btn-dark">Boards &amp; Shop</button>
+    <button id="awards-btn" class="btn btn-dark">Awards</button>
   </div>
 
   <div id="status-tag">Loading assets...</div>
@@ -327,14 +450,14 @@
       <div class="modal-row">
         <div>
           <div style="font-weight:700;">Sound Effects</div>
-          <div style="font-size:12px;color:#94a3b8;">Jump, roll, coin &amp; crash audio</div>
+          <div style="font-size:12px;color:#94a3b8;">Jump, roll, heli, train &amp; coin audio</div>
         </div>
         <button id="sound-toggle-btn" class="btn action-btn">ON</button>
       </div>
       <div class="modal-row">
         <div>
           <div style="font-weight:700;">Reset Best Score</div>
-          <div style="font-size:12px;color:#94a3b8;">Keep coins &amp; hoverboards</div>
+          <div style="font-size:12px;color:#94a3b8;">Keep coins, boards &amp; helicopters</div>
         </div>
         <button id="reset-best-btn" class="btn action-btn gold">Reset</button>
       </div>
@@ -349,12 +472,16 @@
         <button class="btn close-btn" data-close="top-run-modal">✕</button>
       </div>
       <div class="modal-row">
-        <span>Best Score</span>
+        <span>Your Best Score</span>
         <strong id="best-score-val" style="color:#fbbf24;">0</strong>
       </div>
       <div class="modal-row">
         <span>Total Coins</span>
         <strong id="total-coins-val" style="color:#fde68a;">0</strong>
+      </div>
+      <div class="modal-row">
+        <span>Rival #1 (Survey Pro)</span>
+        <strong style="color:#38bdf8;">2500</strong>
       </div>
     </div>
   </div>
@@ -369,48 +496,94 @@
       <div class="modal-row">
         <div>
           <div style="font-weight:700;">Runner Character</div>
-          <div style="font-size:12px;color:#94a3b8;">Model: runner.glb</div>
+          <div style="font-size:12px;color:#94a3b8;">Model: runner.glb • Chaser: polic.glb</div>
         </div>
         <span style="color:#4ade80;font-weight:700;">Equipped</span>
       </div>
       <div class="modal-row">
         <div>
-          <div style="font-weight:700;">Hoverboards Owned</div>
-          <div style="font-size:12px;color:#94a3b8;">Press H or double-tap in run</div>
+          <div style="font-weight:700;">Hoverboards / Helicopters</div>
+          <div style="font-size:12px;color:#94a3b8;">Press H for Board, C for Helicopter</div>
         </div>
-        <strong id="me-hb-val" style="color:#fbbf24;">0</strong>
+        <strong id="me-hb-val" style="color:#fbbf24;">0 / 0</strong>
       </div>
     </div>
   </div>
 
-  <!-- Shop Modal -->
+  <!-- Boards & Shop Modal -->
   <div id="shop-modal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-header">
-        <div class="modal-title">Shop</div>
+        <div class="modal-title">Boards &amp; Shop</div>
         <button class="btn close-btn" data-close="shop-modal">✕</button>
       </div>
+
+      <div style="font-weight:700;font-size:14px;">Select Hoverboard</div>
+      <div id="board-grid" class="board-grid"></div>
+
       <div class="modal-row">
         <div>
           <div style="font-weight:700;">Hoverboard (+1)</div>
-          <div style="font-size:12px;color:#94a3b8;">Protects from 1 crash for 8s</div>
+          <div style="font-size:12px;color:#94a3b8;">Protects from 1 crash for 8s (Key: H)</div>
         </div>
-        <button id="buy-hb-btn" class="btn action-btn gold">Buy (50 Coins)</button>
+        <button id="buy-hb-btn" class="btn action-btn gold">Buy (50)</button>
+      </div>
+      <div class="modal-row">
+        <div>
+          <div style="font-weight:700;">Helicopter Boost (+1)</div>
+          <div style="font-size:12px;color:#94a3b8;">Fly high above trains &amp; grab coins (Key: C)</div>
+        </div>
+        <button id="buy-heli-btn" class="btn action-btn">Buy (80)</button>
       </div>
       <div class="modal-row">
         <div>
           <div style="font-weight:700;">Coin Pack (+100)</div>
-          <div style="font-size:12px;color:#94a3b8;">Free starter boost</div>
+          <div style="font-size:12px;color:#94a3b8;">Free starter coins</div>
         </div>
-        <button id="free-coins-btn" class="btn action-btn">Claim +100</button>
+        <button id="free-coins-btn" class="btn action-btn green">Claim +100</button>
       </div>
     </div>
   </div>
 
-  <!-- Game Over Modal -->
+  <!-- Awards Modal -->
+  <div id="awards-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">Awards</div>
+        <button class="btn close-btn" data-close="awards-modal">✕</button>
+      </div>
+      <div class="modal-row">
+        <div>
+          <div style="font-weight:700;">No Jumping!</div>
+          <div style="font-size:12px;color:#94a3b8;">Score 150 in one run without jumping</div>
+        </div>
+        <button id="claim-award-1" class="btn action-btn green" disabled>+75 Coins</button>
+      </div>
+      <div class="modal-row">
+        <div>
+          <div style="font-weight:700;">Stay in Line!</div>
+          <div style="font-size:12px;color:#94a3b8;">Score 150 without changing lanes</div>
+        </div>
+        <button id="claim-award-2" class="btn action-btn green" disabled>+75 Coins</button>
+      </div>
+      <div class="modal-row">
+        <div>
+          <div style="font-weight:700;">Sky Flyer!</div>
+          <div style="font-size:12px;color:#94a3b8;">Use Helicopter boost in a run</div>
+        </div>
+        <button id="claim-award-3" class="btn action-btn green" disabled>+60 Coins</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Save Me / Game Over Modal -->
   <div id="gameover-modal" class="modal-backdrop">
     <div class="modal-card gameover-box">
-      <div class="modal-title">Run Ended!</div>
+      <div id="go-heading" class="modal-title">Run Ended!</div>
+      <div id="save-me-box" style="margin:12px 0;padding:12px;border-radius:14px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);">
+        <div style="font-weight:800;font-size:16px;margin-bottom:8px;">Save Me!</div>
+        <button id="save-me-btn" class="btn action-btn green">Save With 50 Coins</button>
+      </div>
       <div class="gameover-stats">
         <div class="stat-box">
           <div class="stat-label">SCORE</div>
@@ -441,12 +614,23 @@
     import * as THREE from "three";
     import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
-    const STORAGE_KEY = "survey_safar_3d_save_v1";
+    const BOARDS = [
+      { id: "classic", name: "Sky", color: 0x38bdf8, emissive: 0x0284c7 },
+      { id: "turbo", name: "Turbo", color: 0x22c55e, emissive: 0x15803d },
+      { id: "gold", name: "BAM!", color: 0xfacc15, emissive: 0xca8a04 },
+      { id: "pink", name: "Pop", color: 0xf43f5e, emissive: 0xbe123c }
+    ];
+
+    const STORAGE_KEY = "survey_safar_3d_save_v2";
     const defaultSave = {
       coins: 150,
       bestScore: 0,
       hoverboards: 1,
-      sound: true
+      helicopters: 1,
+      selectedBoard: "classic",
+      sound: true,
+      awardsDone: [false, false, false],
+      awardsClaimed: [false, false, false]
     };
 
     function loadSave() {
@@ -465,7 +649,16 @@
       } catch {}
     }
 
-    // Simple Web Audio SFX
+    const toastEl = document.getElementById("toast");
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1600);
+    }
+
+    // Web Audio SFX
     let audioCtx = null;
     function playTone(freq, duration, type = "sine", vol = 0.08) {
       if (!save.sound) return;
@@ -498,9 +691,9 @@
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x63b3ed);
-    scene.fog = new THREE.FogExp2(0x63b3ed, 0.011);
+    scene.fog = new THREE.FogExp2(0x63b3ed, 0.0105);
 
-    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 240);
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 250);
 
     // Lights
     const hemiLight = new THREE.HemisphereLight(0xffffff, 0x334155, 1.15);
@@ -523,20 +716,22 @@
     // Track constants
     const LANE_WIDTH = 3.2;
     const LANES = [-LANE_WIDTH, 0, LANE_WIDTH];
-    const TRACK_LENGTH = 220;
+    const TRACK_LENGTH = 230;
     const GRAVITY = -36;
-    const JUMP_VEL = 13.5;
+    const JUMP_VEL = 13.8;
+    const HELI_ALTITUDE = 6.2;
 
     // Ground & Railway track
-    const groundGeo = new THREE.PlaneGeometry(36, TRACK_LENGTH);
-    const groundMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.9 });
-    const ground = new THREE.Mesh(groundGeo, groundMat);
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(36, TRACK_LENGTH),
+      new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.9 })
+    );
     ground.rotation.x = -Math.PI / 2;
     ground.position.set(0, 0, -TRACK_LENGTH * 0.4);
     ground.receiveShadow = true;
     scene.add(ground);
 
-    const railMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.6, roughness: 0.35 });
+    const railMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.65, roughness: 0.3 });
     const sleeperMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.9 });
     const railGeo = new THREE.BoxGeometry(0.14, 0.16, TRACK_LENGTH);
     const sleeperGeo = new THREE.BoxGeometry(11.5, 0.12, 0.35);
@@ -559,7 +754,7 @@
       sleepers.push(sleeper);
     }
 
-    // Scenery buildings along sides
+    // Scenery buildings
     const buildings = [];
     const bldgColors = [0x334155, 0x3b4d63, 0x2d3b4e, 0x475569];
     for (let i = 0; i < 24; i++) {
@@ -567,11 +762,10 @@
       const w = 7 + (i % 4) * 2.5;
       const h = 16 + ((i * 7) % 22);
       const dLen = 12 + (i % 3) * 4;
-      const mat = new THREE.MeshStandardMaterial({
-        color: bldgColors[i % bldgColors.length],
-        roughness: 0.85
-      });
-      const bldg = new THREE.Mesh(new THREE.BoxGeometry(w, h, dLen), mat);
+      const bldg = new THREE.Mesh(
+        new THREE.BoxGeometry(w, h, dLen),
+        new THREE.MeshStandardMaterial({ color: bldgColors[i % bldgColors.length], roughness: 0.85 })
+      );
       const zPos = 8 - Math.floor(i / 2) * 18;
       bldg.position.set(side * (11.5 + w * 0.5), h * 0.5, zPos);
       bldg.castShadow = true;
@@ -580,7 +774,7 @@
       buildings.push(bldg);
     }
 
-    // Fallback character builders
+    // Fallback characters
     function createFallbackRunner() {
       const group = new THREE.Group();
       const body = new THREE.Mesh(
@@ -597,14 +791,7 @@
       head.position.y = 1.98;
       head.castShadow = true;
 
-      const legGeo = new THREE.BoxGeometry(0.32, 0.65, 0.35);
-      const legMat = new THREE.MeshStandardMaterial({ color: 0x1e293b });
-      const legL = new THREE.Mesh(legGeo, legMat);
-      legL.position.set(-0.22, 0.33, 0);
-      const legR = new THREE.Mesh(legGeo, legMat);
-      legR.position.set(0.22, 0.33, 0);
-
-      group.add(body, head, legL, legR);
+      group.add(body, head);
       return group;
     }
 
@@ -645,8 +832,7 @@
       const size = new THREE.Vector3();
       box.getSize(size);
       const maxDim = Math.max(size.y, 0.001);
-      const scale = targetHeight / maxDim;
-      root.scale.setScalar(scale);
+      root.scale.setScalar(targetHeight / maxDim);
 
       const scaledBox = new THREE.Box3().setFromObject(root);
       const center = new THREE.Vector3();
@@ -666,14 +852,48 @@
     playerRoot.add(runnerVisualSlot);
     runnerVisualSlot.add(createFallbackRunner());
 
-    // Hoverboard visual mesh
-    const hoverboardMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(0.95, 0.14, 2.1),
-      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.45 })
-    );
-    hoverboardMesh.position.y = 0.1;
+    // Hoverboard mesh
+    const hoverboardMat = new THREE.MeshStandardMaterial({
+      color: 0x38bdf8,
+      emissive: 0x0284c7,
+      emissiveIntensity: 0.45
+    });
+    const hoverboardMesh = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.14, 2.1), hoverboardMat);
+    hoverboardMesh.position.y = 0.08;
     hoverboardMesh.visible = false;
     playerRoot.add(hoverboardMesh);
+
+    // Subway Surfers style Helicopter rig
+    const heliRig = new THREE.Group();
+    heliRig.visible = false;
+    heliRig.position.set(0, 1.35, -0.2);
+
+    const heliCabin = new THREE.Mesh(
+      new THREE.BoxGeometry(1.35, 1.05, 1.85),
+      new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.35 })
+    );
+    heliCabin.castShadow = true;
+
+    const heliTail = new THREE.Mesh(
+      new THREE.BoxGeometry(0.32, 0.32, 2.1),
+      new THREE.MeshStandardMaterial({ color: 0x0284c7 })
+    );
+    heliTail.position.set(0, 0.15, 1.75);
+
+    const heliMainRotor = new THREE.Mesh(
+      new THREE.BoxGeometry(3.6, 0.08, 0.26),
+      new THREE.MeshStandardMaterial({ color: 0xfacc15 })
+    );
+    heliMainRotor.position.set(0, 0.65, -0.1);
+
+    const heliTailRotor = new THREE.Mesh(
+      new THREE.BoxGeometry(0.08, 0.85, 0.2),
+      new THREE.MeshStandardMaterial({ color: 0xfacc15 })
+    );
+    heliTailRotor.position.set(0.18, 0.25, 2.65);
+
+    heliRig.add(heliCabin, heliTail, heliMainRotor, heliTailRotor);
+    playerRoot.add(heliRig);
 
     scene.add(playerRoot);
 
@@ -683,8 +903,15 @@
     policeVisualSlot.add(createFallbackPolice());
     scene.add(policeRoot);
 
-    // Load custom GLB models
-    const loader = new GLTFLoader();
+    function applySelectedBoardStyle() {
+      const b = BOARDS.find((x) => x.id === save.selectedBoard) || BOARDS[0];
+      hoverboardMat.color.setHex(b.color);
+      hoverboardMat.emissive.setHex(b.emissive);
+    }
+    applySelectedBoardStyle();
+
+    // Load GLB models
+    const gltfLoader = new GLTFLoader();
     let runnerLoaded = false;
     let policeLoaded = false;
     const statusTag = document.getElementById("status-tag");
@@ -696,11 +923,11 @@
     }
     updateStatusTag();
 
-    loader.load(
+    gltfLoader.load(
       "./runner.glb",
       (gltf) => {
         const model = normalizeModel(gltf.scene, 2.25);
-        model.rotation.y = Math.PI; // face away from chase camera down track
+        model.rotation.y = Math.PI;
         runnerVisualSlot.clear();
         runnerVisualSlot.add(model);
         runnerLoaded = true;
@@ -713,7 +940,7 @@
       }
     );
 
-    loader.load(
+    gltfLoader.load(
       "./polic.glb",
       (gltf) => {
         const model = normalizeModel(gltf.scene, 2.45);
@@ -730,11 +957,17 @@
       }
     );
 
-    // Obstacles & Coins pools
+    // Obstacles (Moving Trains & Barriers) & Coins
     const obstacles = [];
     const coins = [];
 
-    const trainMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.45 });
+    const trainBodyMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.42 });
+    const trainRoofMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.5 });
+    const trainLightMat = new THREE.MeshStandardMaterial({
+      color: 0xfef08a,
+      emissive: 0xfacc15,
+      emissiveIntensity: 0.8
+    });
     const barrierMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.5 });
     const coinGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.14, 18);
     const coinMat = new THREE.MeshStandardMaterial({
@@ -744,6 +977,30 @@
       metalness: 0.6,
       roughness: 0.25
     });
+
+    function createTrainMesh(width, height, length, moveDir) {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.BoxGeometry(width, height - 0.16, length), trainBodyMat);
+      body.position.y = (height - 0.16) * 0.5;
+      body.castShadow = true;
+      body.receiveShadow = true;
+
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(width + 0.08, 0.16, length + 0.1), trainRoofMat);
+      roof.position.y = height - 0.08;
+      roof.castShadow = true;
+      roof.receiveShadow = true;
+
+      g.add(body, roof);
+
+      // Headlights on front face depending on movement direction
+      const frontZ = moveDir < 0 ? -length * 0.5 - 0.04 : length * 0.5 + 0.04;
+      for (const lx of [-0.65, 0.65]) {
+        const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.26, 0.08), trainLightMat);
+        lamp.position.set(lx, 1.0, frontZ);
+        g.add(lamp);
+      }
+      return g;
+    }
 
     function clearWorldItems() {
       for (const ob of obstacles) scene.remove(ob.mesh);
@@ -762,27 +1019,35 @@
     }
 
     function spawnPattern(zStart) {
-      const patternType = Math.floor(Math.random() * 4);
+      const patternType = Math.floor(Math.random() * 5);
       const laneA = Math.floor(Math.random() * 3);
       const laneB = (laneA + 1 + Math.floor(Math.random() * 2)) % 3;
 
-      if (patternType === 0) {
-        // Long train in laneA, coins on roof & coins in laneB
+      if (patternType === 0 || patternType === 4) {
+        // Moving train along track; some trains move towards player (+1), some move ahead (-1)
         const len = 14;
         const h = 3.2;
-        const mesh = new THREE.Mesh(new THREE.BoxGeometry(2.3, h, len), trainMat);
-        mesh.position.set(LANES[laneA], h * 0.5, zStart);
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
+        const moveDir = patternType === 4 ? 1 : -1;
+        const trainSpeed = moveDir > 0 ? 5.5 : 4.0;
+        const mesh = createTrainMesh(2.3, h, len, moveDir);
+        mesh.position.set(LANES[laneA], 0, zStart);
         scene.add(mesh);
-        obstacles.push({ mesh, type: "train", lane: laneA, halfW: 1.15, height: h, halfD: len * 0.5 });
+        obstacles.push({
+          mesh,
+          type: "train",
+          lane: laneA,
+          halfW: 1.15,
+          height: h,
+          halfD: len * 0.5,
+          moveDir,
+          trainSpeed
+        });
 
         for (let k = -2; k <= 2; k++) {
           spawnCoinAt(laneA, h + 0.85, zStart + k * 2.2);
           spawnCoinAt(laneB, 1.1, zStart + k * 2.4);
         }
       } else if (patternType === 1) {
-        // Low barrier in laneA
         const len = 1.2;
         const h = 1.25;
         const mesh = new THREE.Mesh(new THREE.BoxGeometry(2.3, h, len), barrierMat);
@@ -790,33 +1055,39 @@
         mesh.castShadow = true;
         mesh.receiveShadow = true;
         scene.add(mesh);
-        obstacles.push({ mesh, type: "barrier", lane: laneA, halfW: 1.15, height: h, halfD: len * 0.5 });
+        obstacles.push({ mesh, type: "barrier", lane: laneA, halfW: 1.15, height: h, halfD: len * 0.5, moveDir: 0, trainSpeed: 0 });
 
         spawnCoinAt(laneA, 2.5, zStart);
         for (let k = -1; k <= 1; k++) {
           spawnCoinAt(laneB, 1.1, zStart + k * 2.5);
         }
       } else if (patternType === 2) {
-        // Two trains in two lanes, leaving one clear lane
         const len = 10;
         const h = 3.0;
         for (const l of [laneA, laneB]) {
-          const mesh = new THREE.Mesh(new THREE.BoxGeometry(2.3, h, len), trainMat);
-          mesh.position.set(LANES[l], h * 0.5, zStart);
-          mesh.castShadow = true;
-          mesh.receiveShadow = true;
+          const moveDir = l === laneA ? 1 : -1;
+          const mesh = createTrainMesh(2.3, h, len, moveDir);
+          mesh.position.set(LANES[l], 0, zStart);
           scene.add(mesh);
-          obstacles.push({ mesh, type: "train", lane: l, halfW: 1.15, height: h, halfD: len * 0.5 });
+          obstacles.push({
+            mesh,
+            type: "train",
+            lane: l,
+            halfW: 1.15,
+            height: h,
+            halfD: len * 0.5,
+            moveDir,
+            trainSpeed: 4.2
+          });
         }
         const clearLane = 3 - laneA - laneB;
         for (let k = -2; k <= 2; k++) {
           spawnCoinAt(clearLane, 1.1, zStart + k * 2.3);
         }
       } else {
-        // Coin arc
-        for (let k = 0; k < 5; k++) {
-          const arcY = 1.0 + Math.sin((k / 4) * Math.PI) * 2.2;
-          spawnCoinAt(laneA, arcY, zStart - k * 2.4);
+        // High sky coin line (great for Helicopter!)
+        for (let k = 0; k < 6; k++) {
+          spawnCoinAt(laneA, HELI_ALTITUDE + 0.8, zStart - k * 2.6);
         }
       }
     }
@@ -828,38 +1099,118 @@
     let velY = 0;
     let isGrounded = true;
     let rollTimer = 0;
-    let speed = 17;
+    let speed = 17.5;
     let score = 0;
-    let runCoins = 0;
     let hoverboardTimer = 0;
+    let heliTimer = 0;
+    const HELI_DURATION = 6.5;
     let invulnTimer = 0;
     let nextSpawnZ = -35;
+    let saveMeUsed = false;
 
-    // UI elements
+    // Run mission trackers
+    let runJumped = false;
+    let runLaneChanged = false;
+    let runUsedHeli = false;
+
+    // UI refs
     const scoreEl = document.getElementById("score-val");
     const coinsEl = document.getElementById("coins-val");
+    const heliHudEl = document.getElementById("heli-hud-val");
+    const hudHeliBtn = document.getElementById("hud-heli-btn");
+    const powerBar = document.getElementById("power-bar");
+    const powerLabel = document.getElementById("power-label");
+    const powerFill = document.getElementById("power-fill");
+
     const menuOverlay = document.getElementById("menu-overlay");
     const bottomNav = document.getElementById("bottom-nav");
     const menuHbEl = document.getElementById("menu-hoverboard");
+    const menuHeliEl = document.getElementById("menu-heli");
     const bestScoreEl = document.getElementById("best-score-val");
     const totalCoinsEl = document.getElementById("total-coins-val");
     const meHbEl = document.getElementById("me-hb-val");
     const buyHbBtn = document.getElementById("buy-hb-btn");
+    const buyHeliBtn = document.getElementById("buy-heli-btn");
     const soundToggleBtn = document.getElementById("sound-toggle-btn");
+    const boardGridEl = document.getElementById("board-grid");
+
     const goModal = document.getElementById("gameover-modal");
+    const saveMeBox = document.getElementById("save-me-box");
+    const saveMeBtn = document.getElementById("save-me-btn");
     const goScoreEl = document.getElementById("go-score");
     const goBestEl = document.getElementById("go-best");
+
+    function renderBoardsUI() {
+      boardGridEl.innerHTML = "";
+      for (const b of BOARDS) {
+        const chip = document.createElement("div");
+        chip.className = "board-chip" + (save.selectedBoard === b.id ? " selected" : "");
+        const hex = "#" + b.color.toString(16).padStart(6, "0");
+        chip.innerHTML = `<div class="board-swatch" style="background:${hex}"></div>${b.name}`;
+        chip.addEventListener("click", () => {
+          save.selectedBoard = b.id;
+          applySelectedBoardStyle();
+          persistSave();
+          renderBoardsUI();
+          playTone(540, 0.07, "sine", 0.06);
+        });
+        boardGridEl.appendChild(chip);
+      }
+    }
+
+    function refreshAwardsUI() {
+      const btns = [
+        document.getElementById("claim-award-1"),
+        document.getElementById("claim-award-2"),
+        document.getElementById("claim-award-3")
+      ];
+      const rewards = [75, 75, 60];
+      btns.forEach((btn, idx) => {
+        if (save.awardsClaimed[idx]) {
+          btn.textContent = "Claimed";
+          btn.disabled = true;
+        } else if (save.awardsDone[idx]) {
+          btn.textContent = `Claim +${rewards[idx]}`;
+          btn.disabled = false;
+        } else {
+          btn.textContent = `+${rewards[idx]} Coins`;
+          btn.disabled = true;
+        }
+      });
+    }
 
     function refreshUI() {
       scoreEl.textContent = Math.floor(score);
       coinsEl.textContent = save.coins;
+      heliHudEl.textContent = save.helicopters;
       menuHbEl.textContent = `Hoverboard: Ready (${save.hoverboards})`;
+      menuHeliEl.textContent = `Helicopter: Ready (${save.helicopters})`;
       bestScoreEl.textContent = save.bestScore;
       totalCoinsEl.textContent = save.coins;
-      meHbEl.textContent = save.hoverboards;
+      meHbEl.textContent = `${save.hoverboards} / ${save.helicopters}`;
       buyHbBtn.disabled = save.coins < 50;
+      buyHeliBtn.disabled = save.coins < 80;
       soundToggleBtn.textContent = save.sound ? "ON" : "OFF";
-      hoverboardMesh.visible = hoverboardTimer > 0;
+      hoverboardMesh.visible = hoverboardTimer > 0 && heliTimer <= 0;
+      heliRig.visible = heliTimer > 0;
+      hudHeliBtn.style.display = mode === "playing" ? "inline-block" : "none";
+
+      if (heliTimer > 0) {
+        powerBar.classList.add("active");
+        powerLabel.textContent = "HELICOPTER BOOST";
+        powerLabel.style.color = "#38bdf8";
+        powerFill.style.width = `${Math.max(0, (heliTimer / HELI_DURATION) * 100)}%`;
+      } else if (hoverboardTimer > 0) {
+        powerBar.classList.add("active");
+        powerLabel.textContent = "HOVERBOARD";
+        powerLabel.style.color = "#fde047";
+        powerFill.style.width = `${Math.max(0, (hoverboardTimer / 8.0) * 100)}%`;
+      } else {
+        powerBar.classList.remove("active");
+      }
+
+      renderBoardsUI();
+      refreshAwardsUI();
     }
     refreshUI();
 
@@ -870,10 +1221,14 @@
       isGrounded = true;
       rollTimer = 0;
       hoverboardTimer = 0;
+      heliTimer = 0;
       invulnTimer = 0;
-      speed = 17;
+      saveMeUsed = false;
+      runJumped = false;
+      runLaneChanged = false;
+      runUsedHeli = false;
+      speed = 17.5;
       score = 0;
-      runCoins = 0;
       nextSpawnZ = -35;
 
       playerRoot.position.set(LANES[currentLane], 0, 0);
@@ -883,7 +1238,7 @@
       camera.lookAt(0, 2.0, -10);
 
       clearWorldItems();
-      for (let z = -35; z >= -145; z -= 26) {
+      for (let z = -35; z >= -150; z -= 26) {
         spawnPattern(z);
         nextSpawnZ = z - 26;
       }
@@ -896,11 +1251,22 @@
       bottomNav.style.display = "none";
       resetPositions();
       mode = "playing";
+      refreshUI();
       playTone(520, 0.12, "triangle", 0.08);
+    }
+
+    function checkRunAwards() {
+      const s = Math.floor(score);
+      if (s >= 150 && !runJumped) save.awardsDone[0] = true;
+      if (s >= 150 && !runLaneChanged) save.awardsDone[1] = true;
+      if (runUsedHeli) save.awardsDone[2] = true;
     }
 
     function triggerGameOver() {
       mode = "gameover";
+      heliTimer = 0;
+      hoverboardTimer = 0;
+      checkRunAwards();
       const finalScore = Math.floor(score);
       if (finalScore > save.bestScore) {
         save.bestScore = finalScore;
@@ -910,8 +1276,25 @@
       playTone(150, 0.32, "sawtooth", 0.1);
       goScoreEl.textContent = finalScore;
       goBestEl.textContent = save.bestScore;
+      saveMeBox.style.display = !saveMeUsed && save.coins >= 50 ? "block" : "none";
       goModal.classList.add("open");
     }
+
+    saveMeBtn.addEventListener("click", () => {
+      if (saveMeUsed || save.coins < 50) return;
+      save.coins -= 50;
+      saveMeUsed = true;
+      invulnTimer = 2.0;
+      playerY = 0;
+      velY = 0;
+      isGrounded = true;
+      persistSave();
+      goModal.classList.remove("open");
+      mode = "playing";
+      refreshUI();
+      showToast("Saved!");
+      playTone(660, 0.16, "triangle", 0.09);
+    });
 
     function returnHome() {
       goModal.classList.remove("open");
@@ -919,6 +1302,7 @@
       bottomNav.style.display = "flex";
       resetPositions();
       mode = "menu";
+      refreshUI();
     }
 
     // Player actions
@@ -927,23 +1311,25 @@
       const next = Math.max(0, Math.min(2, currentLane + delta));
       if (next !== currentLane) {
         currentLane = next;
+        runLaneChanged = true;
         playTone(360, 0.06, "sine", 0.05);
       }
     }
 
     function jump() {
-      if (mode !== "playing") return;
+      if (mode !== "playing" || heliTimer > 0) return;
       if (isGrounded) {
         velY = JUMP_VEL;
         isGrounded = false;
         rollTimer = 0;
+        runJumped = true;
         playerRoot.scale.set(1, 1, 1);
         playTone(460, 0.11, "sine", 0.07);
       }
     }
 
     function roll() {
-      if (mode !== "playing") return;
+      if (mode !== "playing" || heliTimer > 0) return;
       if (!isGrounded) {
         velY = Math.min(velY - 12, -16);
       }
@@ -953,13 +1339,30 @@
 
     function activateHoverboard() {
       if (mode !== "playing") return;
-      if (hoverboardTimer <= 0 && save.hoverboards > 0) {
+      if (hoverboardTimer <= 0 && heliTimer <= 0 && save.hoverboards > 0) {
         save.hoverboards -= 1;
         hoverboardTimer = 8.0;
         invulnTimer = Math.max(invulnTimer, 1.0);
         persistSave();
         refreshUI();
+        showToast("Hoverboard Active!");
         playTone(680, 0.18, "triangle", 0.09);
+      }
+    }
+
+    function activateHelicopter() {
+      if (mode !== "playing") return;
+      if (heliTimer <= 0 && save.helicopters > 0) {
+        save.helicopters -= 1;
+        heliTimer = HELI_DURATION;
+        invulnTimer = HELI_DURATION + 1.0;
+        isGrounded = false;
+        rollTimer = 0;
+        runUsedHeli = true;
+        persistSave();
+        refreshUI();
+        showToast("Helicopter Boost!");
+        playTone(760, 0.22, "sawtooth", 0.08);
       }
     }
 
@@ -975,9 +1378,10 @@
         else jump();
       } else if (e.code === "ArrowDown" || e.code === "KeyS") roll();
       else if (e.code === "KeyH") activateHoverboard();
+      else if (e.code === "KeyC") activateHelicopter();
     });
 
-    // Touch swipe & double-tap controls
+    // Touch swipe & double-tap
     let touchStartX = 0;
     let touchStartY = 0;
     let lastTapTime = 0;
@@ -989,7 +1393,6 @@
         const t = e.touches[0];
         touchStartX = t.clientX;
         touchStartY = t.clientY;
-
         const now = Date.now();
         if (now - lastTapTime < 280) {
           activateHoverboard();
@@ -1006,11 +1409,8 @@
         const t = e.changedTouches[0];
         const dx = t.clientX - touchStartX;
         const dy = t.clientY - touchStartY;
-        const absX = Math.abs(dx);
-        const absY = Math.abs(dy);
-
-        if (Math.max(absX, absY) < 26) return;
-        if (absX > absY) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 26) return;
+        if (Math.abs(dx) > Math.abs(dy)) {
           moveLane(dx > 0 ? 1 : -1);
         } else {
           if (dy < 0) jump();
@@ -1024,6 +1424,7 @@
     document.getElementById("play-btn").addEventListener("click", startGame);
     document.getElementById("retry-btn").addEventListener("click", startGame);
     document.getElementById("home-btn").addEventListener("click", returnHome);
+    hudHeliBtn.addEventListener("click", activateHelicopter);
 
     document.getElementById("settings-btn").addEventListener("click", () => {
       document.getElementById("settings-modal").classList.add("open");
@@ -1039,6 +1440,11 @@
     document.getElementById("shop-btn").addEventListener("click", () => {
       refreshUI();
       document.getElementById("shop-modal").classList.add("open");
+    });
+    document.getElementById("awards-btn").addEventListener("click", () => {
+      checkRunAwards();
+      refreshUI();
+      document.getElementById("awards-modal").classList.add("open");
     });
 
     document.querySelectorAll("[data-close]").forEach((btn) => {
@@ -1069,11 +1475,35 @@
       }
     });
 
+    buyHeliBtn.addEventListener("click", () => {
+      if (save.coins >= 80) {
+        save.coins -= 80;
+        save.helicopters += 1;
+        persistSave();
+        refreshUI();
+        playTone(680, 0.12, "sine", 0.08);
+      }
+    });
+
     document.getElementById("free-coins-btn").addEventListener("click", () => {
       save.coins += 100;
       persistSave();
       refreshUI();
       playTone(740, 0.14, "sine", 0.08);
+    });
+
+    [1, 2, 3].forEach((n, idx) => {
+      const rewards = [75, 75, 60];
+      document.getElementById(`claim-award-${n}`).addEventListener("click", () => {
+        if (save.awardsDone[idx] && !save.awardsClaimed[idx]) {
+          save.awardsClaimed[idx] = true;
+          save.coins += rewards[idx];
+          persistSave();
+          refreshUI();
+          showToast(`+${rewards[idx]} Coins!`);
+          playTone(820, 0.16, "triangle", 0.09);
+        }
+      });
     });
 
     window.addEventListener("resize", () => {
@@ -1092,7 +1522,6 @@
       lastTime = now;
 
       if (mode === "menu") {
-        // Gentle idle preview on live 3D homepage
         const t = now * 0.002;
         playerRoot.position.x = THREE.MathUtils.lerp(playerRoot.position.x, LANES[1], 0.1);
         playerRoot.position.y = Math.abs(Math.sin(t * 2)) * 0.18;
@@ -1105,14 +1534,28 @@
       }
 
       if (mode === "playing") {
-        speed = Math.min(34, speed + dt * 0.35);
-        score += speed * dt * 1.4;
+        speed = Math.min(35, speed + dt * 0.35);
+        score += speed * dt * (heliTimer > 0 ? 2.1 : 1.4);
         scoreEl.textContent = Math.floor(score);
+        checkRunAwards();
+
+        if (heliTimer > 0) {
+          heliTimer = Math.max(0, heliTimer - dt);
+          heliMainRotor.rotation.y += dt * 42;
+          heliTailRotor.rotation.x += dt * 42;
+          refreshUI();
+          if (heliTimer === 0) {
+            isGrounded = false;
+            velY = -2;
+            showToast("Landing...");
+          }
+        }
 
         if (hoverboardTimer > 0) {
           hoverboardTimer = Math.max(0, hoverboardTimer - dt);
-          hoverboardMesh.visible = hoverboardTimer > 0;
+          refreshUI();
         }
+
         if (invulnTimer > 0) {
           invulnTimer = Math.max(0, invulnTimer - dt);
         }
@@ -1129,8 +1572,8 @@
 
         // Spawn ahead
         nextSpawnZ += speed * dt;
-        while (nextSpawnZ > -145) {
-          spawnPattern(-145);
+        while (nextSpawnZ > -150) {
+          spawnPattern(-150);
           nextSpawnZ -= 26;
         }
 
@@ -1138,8 +1581,8 @@
         const targetX = LANES[currentLane];
         playerRoot.position.x = THREE.MathUtils.lerp(playerRoot.position.x, targetX, Math.min(1, dt * 16));
 
-        // Roll timer
-        if (rollTimer > 0) {
+        // Roll scale
+        if (heliTimer <= 0 && rollTimer > 0) {
           rollTimer = Math.max(0, rollTimer - dt);
           playerRoot.scale.y = THREE.MathUtils.lerp(playerRoot.scale.y, 0.52, Math.min(1, dt * 20));
         } else {
@@ -1148,12 +1591,15 @@
 
         // Vertical physics
         const prevY = playerY;
-        if (!isGrounded) {
+        if (heliTimer > 0) {
+          playerY = THREE.MathUtils.lerp(playerY, HELI_ALTITUDE + Math.sin(now * 0.008) * 0.25, Math.min(1, dt * 7));
+          velY = 0;
+        } else if (!isGrounded) {
           velY += GRAVITY * dt;
           playerY += velY * dt;
         }
 
-        // Check train roof landing & obstacle collisions
+        // Moving trains & obstacle collision
         let landedOnRoof = false;
         const px = playerRoot.position.x;
         const pz = playerRoot.position.z;
@@ -1161,37 +1607,41 @@
 
         for (let i = obstacles.length - 1; i >= 0; i--) {
           const ob = obstacles[i];
-          ob.mesh.position.z += speed * dt;
+          const relSpeed = speed + (ob.moveDir || 0) * (ob.trainSpeed || 0);
+          ob.mesh.position.z += relSpeed * dt;
 
           const oz = ob.mesh.position.z;
           const ox = ob.mesh.position.x;
 
-          const overlapX = Math.abs(px - ox) < ob.halfW + 0.35;
-          const overlapZ = Math.abs(pz - oz) < ob.halfD + 0.45;
+          if (heliTimer <= 0) {
+            const overlapX = Math.abs(px - ox) < ob.halfW + 0.35;
+            const overlapZ = Math.abs(pz - oz) < ob.halfD + 0.45;
 
-          if (overlapX && overlapZ) {
-            if (ob.type === "train" && prevY >= ob.height - 0.35 && playerY <= ob.height && velY <= 0) {
-              playerY = ob.height;
-              velY = 0;
-              isGrounded = true;
-              landedOnRoof = true;
-            } else if (playerY < ob.height - 0.15 && playerY + playerHeight > 0.1) {
-              if (hoverboardTimer > 0) {
-                hoverboardTimer = 0;
-                invulnTimer = 1.4;
-                hoverboardMesh.visible = false;
-                scene.remove(ob.mesh);
-                obstacles.splice(i, 1);
-                playTone(220, 0.2, "sawtooth", 0.08);
-                continue;
-              } else if (invulnTimer <= 0) {
-                triggerGameOver();
-                break;
+            if (overlapX && overlapZ) {
+              if (ob.type === "train" && prevY >= ob.height - 0.35 && playerY <= ob.height && velY <= 0) {
+                playerY = ob.height;
+                velY = 0;
+                isGrounded = true;
+                landedOnRoof = true;
+              } else if (playerY < ob.height - 0.15 && playerY + playerHeight > 0.1) {
+                if (hoverboardTimer > 0) {
+                  hoverboardTimer = 0;
+                  invulnTimer = 1.4;
+                  refreshUI();
+                  scene.remove(ob.mesh);
+                  obstacles.splice(i, 1);
+                  showToast("Board Saved You!");
+                  playTone(220, 0.2, "sawtooth", 0.08);
+                  continue;
+                } else if (invulnTimer <= 0) {
+                  triggerGameOver();
+                  break;
+                }
               }
             }
           }
 
-          if (ob.mesh.position.z > 18) {
+          if (ob.mesh.position.z > 24 || ob.mesh.position.z < -210) {
             scene.remove(ob.mesh);
             obstacles.splice(i, 1);
           }
@@ -1202,28 +1652,30 @@
           return;
         }
 
-        if (!landedOnRoof && playerY <= 0) {
-          playerY = 0;
-          velY = 0;
-          isGrounded = true;
-        } else if (!landedOnRoof && playerY > 0 && isGrounded) {
-          // Walked off roof edge
-          isGrounded = false;
-          velY = 0;
+        if (heliTimer <= 0) {
+          if (!landedOnRoof && playerY <= 0) {
+            playerY = 0;
+            velY = 0;
+            isGrounded = true;
+          } else if (!landedOnRoof && playerY > 0 && isGrounded) {
+            isGrounded = false;
+            velY = 0;
+          }
         }
 
         playerRoot.position.y = playerY;
 
-        // Running bobbing animation
+        // Running bob
         const runPhase = now * 0.015;
-        runnerVisualSlot.position.y = isGrounded ? Math.abs(Math.sin(runPhase)) * 0.12 : 0;
+        runnerVisualSlot.position.y = isGrounded && heliTimer <= 0 ? Math.abs(Math.sin(runPhase)) * 0.12 : 0;
 
-        // Police chaser follows lane & bobs
+        // Police chaser follows lane
         policeRoot.position.x = THREE.MathUtils.lerp(policeRoot.position.x, playerRoot.position.x, Math.min(1, dt * 7.5));
         policeRoot.position.y = Math.abs(Math.sin(runPhase * 0.95)) * 0.14;
-        policeRoot.position.z = 5.0 + Math.sin(now * 0.004) * 0.45;
+        policeRoot.position.z = heliTimer > 0 ? 7.5 : 5.0 + Math.sin(now * 0.004) * 0.45;
 
-        // Coins movement & collection
+        // Coins movement & collection (wider pickup radius when in Helicopter)
+        const pickupRadius = heliTimer > 0 ? 2.4 : 1.25;
         for (let i = coins.length - 1; i >= 0; i--) {
           const c = coins[i];
           c.mesh.position.z += speed * dt;
@@ -1233,9 +1685,8 @@
           const dy = Math.abs(c.mesh.position.y - (playerY + 1.0));
           const dz = Math.abs(c.mesh.position.z - pz);
 
-          if (!c.collected && dx < 1.15 && dy < 1.4 && dz < 1.25) {
+          if (!c.collected && dx < pickupRadius && dy < pickupRadius + 0.4 && dz < pickupRadius) {
             c.collected = true;
-            runCoins += 1;
             save.coins += 1;
             coinsEl.textContent = save.coins;
             persistSave();
@@ -1251,13 +1702,13 @@
           }
         }
 
-        // Smooth camera follow
+        // Camera follow
         const camTargetX = playerRoot.position.x * 0.65;
-        const camTargetY = 5.1 + playerY * 0.45;
+        const camTargetY = 5.1 + playerY * 0.48;
         camera.position.x = THREE.MathUtils.lerp(camera.position.x, camTargetX, Math.min(1, dt * 8));
         camera.position.y = THREE.MathUtils.lerp(camera.position.y, camTargetY, Math.min(1, dt * 8));
-        camera.position.z = 8.2;
-        camera.lookAt(camera.position.x * 0.7, 1.8 + playerY * 0.35, -12);
+        camera.position.z = heliTimer > 0 ? 9.6 : 8.2;
+        camera.lookAt(camera.position.x * 0.7, 1.8 + playerY * 0.42, -12);
       }
 
       renderer.render(scene, camera);
