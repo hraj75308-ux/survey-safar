@@ -19,7 +19,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #4fa3e3;
+      background: #2b194d;
     }
 
     #game-canvas {
@@ -51,7 +51,7 @@
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      gap: 10px;
+      gap: 8px;
       pointer-events: auto;
     }
 
@@ -71,6 +71,36 @@
       font-size: 13px;
       letter-spacing: 0.4px;
       box-shadow: 0 5px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .surf-score-box {
+      background: rgba(15, 10, 35, 0.72);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-radius: 12px;
+      padding: 6px 14px;
+      color: #ffffff;
+      text-align: right;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+    }
+
+    .surf-mult {
+      color: #facc15;
+      font-weight: 900;
+      font-size: 14px;
+      margin-right: 6px;
+    }
+
+    .surf-score-num {
+      font-weight: 900;
+      font-size: 20px;
+      letter-spacing: 1px;
+    }
+
+    .surf-coins-num {
+      font-weight: 800;
+      font-size: 15px;
+      color: #fde047;
+      margin-top: 2px;
     }
 
     .icon-btn {
@@ -124,6 +154,37 @@
 
     .btn:active {
       transform: scale(0.96);
+    }
+
+    .countdown-banner {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      text-align: center;
+    }
+
+    .countdown-banner.show {
+      display: flex;
+    }
+
+    .countdown-title {
+      font-size: clamp(28px, 6vw, 48px);
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 4px 0 #1e1b4b, 0 8px 20px rgba(0, 0, 0, 0.65);
+    }
+
+    .countdown-num {
+      font-size: clamp(46px, 9vw, 76px);
+      font-weight: 900;
+      color: #facc15;
+      text-shadow: 0 5px 0 #78350f, 0 10px 24px rgba(0, 0, 0, 0.7);
+      line-height: 1.05;
     }
 
     .fly-bar {
@@ -387,6 +448,11 @@
 
   <div id="toast" class="toast">Hanging Under Helicopter!</div>
 
+  <div id="countdown-banner" class="countdown-banner">
+    <div class="countdown-title">Starting in</div>
+    <div id="countdown-num" class="countdown-num">3</div>
+  </div>
+
   <div class="hud-top">
     <div class="left-stack">
       <button id="settings-btn" class="icon-btn" title="Settings">⚙</button>
@@ -394,10 +460,6 @@
         🛹
         <span id="board-badge-val" class="board-count-badge">1</span>
       </button>
-      <div id="playing-stats" class="stats-row" style="display:none;">
-        <div class="pill">SCORE <span id="score-val">0</span></div>
-        <div class="pill">COINS <span id="coins-val">0</span></div>
-      </div>
     </div>
 
     <div class="right-stack">
@@ -405,7 +467,13 @@
         <button id="free-reward-btn" class="icon-btn green" title="Free Coins">🎁</button>
         <button id="sound-quick-btn" class="icon-btn" title="Sound">🔊</button>
       </div>
-      <div class="stats-row">
+
+      <div id="playing-score-box" class="surf-score-box" style="display:none;">
+        <div><span class="surf-mult">x1</span><span id="score-val" class="surf-score-num">000000</span></div>
+        <div class="surf-coins-num"><span id="coins-val">0</span> 🪙</div>
+      </div>
+
+      <div id="menu-stats-row" class="stats-row">
         <div class="pill">COINS <span id="menu-coins-val">0</span></div>
         <div class="pill">BEST <span id="menu-best-val">0</span></div>
       </div>
@@ -548,7 +616,7 @@
     import * as THREE from "three";
     import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
-    const STORAGE_KEY = "survey_safar_3d_save_v5";
+    const STORAGE_KEY = "survey_safar_3d_save_v6";
     const defaultSave = {
       coins: 150,
       bestScore: 0,
@@ -603,7 +671,7 @@
       } catch {}
     }
 
-    // Scene setup
+    // Scene setup with purple-pink twilight Subway Surfers vibe
     const canvas = document.getElementById("game-canvas");
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -613,17 +681,17 @@
     renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x5b8fb9);
-    scene.fog = new THREE.FogExp2(0x5b8fb9, 0.01);
+    scene.background = new THREE.Color(0x3b1d5e);
+    scene.fog = new THREE.FogExp2(0x3b1d5e, 0.0095);
 
     const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 250);
 
-    // Lights
-    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x334155, 1.25);
+    // Lights with warm gold accent
+    const hemiLight = new THREE.HemisphereLight(0xffb4e6, 0x2a1847, 1.25);
     hemiLight.position.set(0, 50, 0);
     scene.add(hemiLight);
 
-    const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.4);
+    const dirLight = new THREE.DirectionalLight(0xffd670, 1.45);
     dirLight.position.set(16, 32, 18);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.set(1024, 1024);
@@ -647,17 +715,17 @@
     // Ground & Railway track
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(36, TRACK_LENGTH),
-      new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.9 })
+      new THREE.MeshStandardMaterial({ color: 0x382659, roughness: 0.85 })
     );
     ground.rotation.x = -Math.PI / 2;
     ground.position.set(0, 0, -TRACK_LENGTH * 0.4);
     ground.receiveShadow = true;
     scene.add(ground);
 
-    const railMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.65, roughness: 0.3 });
-    const sleeperMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.9 });
-    const railGeo = new THREE.BoxGeometry(0.14, 0.16, TRACK_LENGTH);
-    const sleeperGeo = new THREE.BoxGeometry(11.5, 0.12, 0.35);
+    const railMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.72, roughness: 0.25 });
+    const sleeperMat = new THREE.MeshStandardMaterial({ color: 0x6b3e4b, roughness: 0.85 });
+    const railGeo = new THREE.BoxGeometry(0.15, 0.16, TRACK_LENGTH);
+    const sleeperGeo = new THREE.BoxGeometry(11.5, 0.14, 0.38);
 
     for (const laneX of LANES) {
       for (const offset of [-0.65, 0.65]) {
@@ -677,27 +745,40 @@
       sleepers.push(sleeper);
     }
 
-    // Scenery buildings
+    // Scenery buildings with golden trim accents
     const buildings = [];
-    const bldgColors = [0x334155, 0x3b4d63, 0x2d3b4e, 0x475569];
+    const bldgColors = [0x462269, 0x562678, 0x371b54, 0x632b82];
+    const trimMat = new THREE.MeshStandardMaterial({
+      color: 0xfbbf24,
+      emissive: 0xd97706,
+      emissiveIntensity: 0.35,
+      roughness: 0.4
+    });
+
     for (let i = 0; i < 24; i++) {
       const side = i % 2 === 0 ? -1 : 1;
-      const w = 7 + (i % 4) * 2.5;
-      const h = 16 + ((i * 7) % 22);
+      const w = 7 + (i % 4) * 2.2;
+      const h = 15 + ((i * 7) % 20);
       const dLen = 12 + (i % 3) * 4;
       const bldg = new THREE.Mesh(
         new THREE.BoxGeometry(w, h, dLen),
-        new THREE.MeshStandardMaterial({ color: bldgColors[i % bldgColors.length], roughness: 0.85 })
+        new THREE.MeshStandardMaterial({ color: bldgColors[i % bldgColors.length], roughness: 0.75 })
       );
       const zPos = 8 - Math.floor(i / 2) * 18;
       bldg.position.set(side * (11.5 + w * 0.5), h * 0.5, zPos);
       bldg.castShadow = true;
       bldg.receiveShadow = true;
+
+      // Golden vertical accent pillar
+      const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.32, h * 0.85, 0.32), trimMat);
+      pillar.position.set(-side * (w * 0.44), 0, dLen * 0.42);
+      bldg.add(pillar);
+
       scene.add(bldg);
       buildings.push(bldg);
     }
 
-    // Graffiti / Street Wall + Spray Bag Prop for homepage backdrop like reference image
+    // Homepage backdrop wall + bag
     function createGraffitiTexture() {
       const c = document.createElement("canvas");
       c.width = 512;
@@ -743,20 +824,78 @@
     );
     bagMesh.position.set(0, 0.35, 1.35);
     bagMesh.castShadow = true;
-
-    const canColors = [0xf97316, 0x38bdf8, 0xfacc15];
-    for (let i = 0; i < 3; i++) {
-      const can = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.11, 0.11, 0.42, 12),
-        new THREE.MeshStandardMaterial({ color: canColors[i], roughness: 0.4 })
-      );
-      can.position.set(-0.3 + i * 0.3, 0.75, 1.35);
-      can.castShadow = true;
-      menuBackdropGroup.add(can);
-    }
-
     menuBackdropGroup.add(wallMesh, bagMesh);
     scene.add(menuBackdropGroup);
+
+    // Subway Surfers style rounded-roof train builder (like reference screenshot)
+    const trainShellMat = new THREE.MeshStandardMaterial({
+      color: 0x3f2e78,
+      metalness: 0.35,
+      roughness: 0.32
+    });
+    const trainChassisMat = new THREE.MeshStandardMaterial({
+      color: 0x1e1638,
+      metalness: 0.6,
+      roughness: 0.45
+    });
+    const trainWindowMat = new THREE.MeshStandardMaterial({
+      color: 0xfde047,
+      emissive: 0xf59e0b,
+      emissiveIntensity: 0.75,
+      roughness: 0.2
+    });
+
+    function createSubwayRoundedTrainMesh(width, height, length) {
+      const g = new THREE.Group();
+
+      // Curved cross-section ExtrudeGeometry along Z
+      const halfW = width * 0.5;
+      const bodyTopY = height - 0.55;
+      const shape = new THREE.Shape();
+      shape.moveTo(-halfW, 0.35);
+      shape.lineTo(-halfW, bodyTopY);
+      shape.quadraticCurveTo(-halfW, height, -halfW * 0.45, height);
+      shape.lineTo(halfW * 0.45, height);
+      shape.quadraticCurveTo(halfW, height, halfW, bodyTopY);
+      shape.lineTo(halfW, 0.35);
+      shape.closePath();
+
+      const extrudeGeo = new THREE.ExtrudeGeometry(shape, {
+        depth: length,
+        bevelEnabled: true,
+        bevelSegments: 4,
+        steps: 1,
+        bevelSize: 0.08,
+        bevelThickness: 0.12
+      });
+      // Center along Z
+      extrudeGeo.translate(0, 0, -length * 0.5);
+
+      const shell = new THREE.Mesh(extrudeGeo, trainShellMat);
+      shell.castShadow = true;
+      shell.receiveShadow = true;
+
+      // Dark bottom chassis / wheels skirt
+      const chassis = new THREE.Mesh(new THREE.BoxGeometry(width - 0.1, 0.38, length + 0.15), trainChassisMat);
+      chassis.position.set(0, 0.2, 0);
+      chassis.castShadow = true;
+
+      g.add(shell, chassis);
+
+      // Glowing yellow side windows along both left and right sides
+      const numWindows = Math.max(2, Math.floor(length / 3.4));
+      const winGeo = new THREE.BoxGeometry(0.08, 0.72, 1.35);
+      for (let i = 0; i < numWindows; i++) {
+        const wz = -length * 0.36 + (i / Math.max(1, numWindows - 1)) * (length * 0.72);
+        for (const side of [-1, 1]) {
+          const win = new THREE.Mesh(winGeo, trainWindowMat);
+          win.position.set(side * (halfW + 0.05), height * 0.52, wz);
+          g.add(win);
+        }
+      }
+
+      return g;
+    }
 
     // Helicopter with rope for hanging flight
     function createHelicopterWithRope(scaleFactor = 1.0, withRope = false) {
@@ -857,7 +996,7 @@
       return coin;
     }
 
-    // Fallback character builders
+    // Fallback characters
     function createFallbackRunner() {
       const group = new THREE.Group();
       const body = new THREE.Mesh(
@@ -1007,38 +1146,7 @@
     const obstacles = [];
     const heliPickups = [];
     const coins = [];
-
-    const trainBodyMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.42 });
-    const trainRoofMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.5 });
-    const trainLightMat = new THREE.MeshStandardMaterial({
-      color: 0xfef08a,
-      emissive: 0xfacc15,
-      emissiveIntensity: 0.85
-    });
     const barrierMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.5 });
-
-    function createTrainMesh(width, height, length, moveDir) {
-      const g = new THREE.Group();
-      const body = new THREE.Mesh(new THREE.BoxGeometry(width, height - 0.16, length), trainBodyMat);
-      body.position.y = (height - 0.16) * 0.5;
-      body.castShadow = true;
-      body.receiveShadow = true;
-
-      const roof = new THREE.Mesh(new THREE.BoxGeometry(width + 0.08, 0.16, length + 0.1), trainRoofMat);
-      roof.position.y = height - 0.08;
-      roof.castShadow = true;
-      roof.receiveShadow = true;
-
-      g.add(body, roof);
-
-      const frontZ = moveDir < 0 ? -length * 0.5 - 0.04 : length * 0.5 + 0.04;
-      for (const lx of [-0.65, 0.65]) {
-        const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.26, 0.08), trainLightMat);
-        lamp.position.set(lx, 1.0, frontZ);
-        g.add(lamp);
-      }
-      return g;
-    }
 
     function clearWorldItems() {
       for (const ob of obstacles) scene.remove(ob.mesh);
@@ -1069,18 +1177,18 @@
       const laneB = (laneA + 1 + Math.floor(Math.random() * 2)) % 3;
 
       if (patternType === 0 || patternType === 4) {
-        const len = 14;
-        const h = 3.2;
+        const len = 15;
+        const h = 3.25;
         const moveDir = patternType === 4 ? 1 : -1;
         const trainSpeed = moveDir > 0 ? 5.2 : 3.8;
-        const mesh = createTrainMesh(2.3, h, len, moveDir);
+        const mesh = createSubwayRoundedTrainMesh(2.35, h, len);
         mesh.position.set(LANES[laneA], 0, zStart);
         scene.add(mesh);
         obstacles.push({
           mesh,
           type: "train",
           lane: laneA,
-          halfW: 1.15,
+          halfW: 1.18,
           height: h,
           halfD: len * 0.5,
           moveDir,
@@ -1108,18 +1216,18 @@
           spawnCoinAt(laneB, 1.1, zStart + k * 2.5);
         }
       } else if (patternType === 2) {
-        const len = 10;
-        const h = 3.0;
+        const len = 11;
+        const h = 3.1;
         for (const l of [laneA, laneB]) {
           const moveDir = l === laneA ? 1 : -1;
-          const mesh = createTrainMesh(2.3, h, len, moveDir);
+          const mesh = createSubwayRoundedTrainMesh(2.35, h, len);
           mesh.position.set(LANES[l], 0, zStart);
           scene.add(mesh);
           obstacles.push({
             mesh,
             type: "train",
             lane: l,
-            halfW: 1.15,
+            halfW: 1.18,
             height: h,
             halfD: len * 0.5,
             moveDir,
@@ -1140,7 +1248,8 @@
     }
 
     // Game state
-    let mode = "menu"; // "menu" | "playing" | "gameover"
+    let mode = "menu"; // "menu" | "countdown" | "playing" | "gameover"
+    let countdownTimer = 0;
     let currentLane = 1;
     let playerY = 0;
     let velY = 0;
@@ -1158,11 +1267,14 @@
     // UI elements
     const scoreEl = document.getElementById("score-val");
     const coinsEl = document.getElementById("coins-val");
+    const playingScoreBox = document.getElementById("playing-score-box");
+    const menuStatsRow = document.getElementById("menu-stats-row");
     const menuCoinsEl = document.getElementById("menu-coins-val");
     const menuBestEl = document.getElementById("menu-best-val");
-    const playingStatsEl = document.getElementById("playing-stats");
     const boardBadgeVal = document.getElementById("board-badge-val");
     const soundQuickBtn = document.getElementById("sound-quick-btn");
+    const countdownBanner = document.getElementById("countdown-banner");
+    const countdownNum = document.getElementById("countdown-num");
 
     const flyBar = document.getElementById("fly-bar");
     const flyFill = document.getElementById("fly-fill");
@@ -1175,6 +1287,10 @@
     const goModal = document.getElementById("gameover-modal");
     const goScoreEl = document.getElementById("go-score");
     const goBestEl = document.getElementById("go-best");
+
+    function formatSurfScore(val) {
+      return String(Math.floor(val)).padStart(6, "0");
+    }
 
     function renderLeaderboard() {
       const entries = [
@@ -1196,7 +1312,7 @@
     }
 
     function refreshUI() {
-      scoreEl.textContent = Math.floor(score);
+      scoreEl.textContent = formatSurfScore(score);
       coinsEl.textContent = save.coins;
       menuCoinsEl.textContent = save.coins;
       menuBestEl.textContent = save.bestScore;
@@ -1205,7 +1321,11 @@
       buyHbBtn.disabled = save.coins < 50;
       soundToggleBtn.textContent = save.sound ? "ON" : "OFF";
       soundQuickBtn.textContent = save.sound ? "🔊" : "🔇";
-      playingStatsEl.style.display = mode === "playing" ? "flex" : "none";
+
+      const isActiveRun = mode === "playing" || mode === "countdown";
+      playingScoreBox.style.display = isActiveRun ? "block" : "none";
+      menuStatsRow.style.display = isActiveRun ? "none" : "flex";
+      countdownBanner.classList.toggle("show", mode === "countdown");
 
       hoverboardMesh.visible = hoverboardTimer > 0 && flyTimer <= 0;
       hangingHeli.visible = flyTimer > 0;
@@ -1256,9 +1376,11 @@
       goModal.classList.remove("open");
       menuOverlay.classList.add("hidden");
       bottomNav.style.display = "none";
-      mode = "playing";
+      mode = "countdown";
+      countdownTimer = 2.1;
+      countdownNum.textContent = "3";
       resetPositions();
-      playTone(520, 0.12, "triangle", 0.08);
+      playTone(520, 0.1, "triangle", 0.08);
     }
 
     function triggerGameOver() {
@@ -1494,10 +1616,28 @@
         return;
       }
 
+      if (mode === "countdown") {
+        countdownTimer -= dt;
+        const countVal = Math.max(1, Math.ceil(countdownTimer * 1.4));
+        countdownNum.textContent = String(Math.min(3, countVal));
+        const runPhase = now * 0.015;
+        runnerVisualSlot.position.y = Math.abs(Math.sin(runPhase)) * 0.1;
+        policeRoot.position.x = THREE.MathUtils.lerp(policeRoot.position.x, playerRoot.position.x, Math.min(1, dt * 10));
+        policeRoot.position.y = Math.abs(Math.sin(runPhase * 0.95)) * 0.12;
+        policeRoot.position.z = 3.3;
+
+        if (countdownTimer <= 0) {
+          mode = "playing";
+          refreshUI();
+        }
+        renderer.render(scene, camera);
+        return;
+      }
+
       if (mode === "playing") {
         speed = Math.min(35, speed + dt * 0.35);
         score += speed * dt * (flyTimer > 0 ? 2.2 : 1.4);
-        scoreEl.textContent = Math.floor(score);
+        scoreEl.textContent = formatSurfScore(score);
 
         if (flyTimer > 0) {
           flyTimer = Math.max(0, flyTimer - dt);
