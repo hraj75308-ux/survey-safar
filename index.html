@@ -580,7 +580,7 @@
     import * as THREE from "three";
     import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
-    const STORAGE_KEY = "survey_safar_3d_save_v9";
+    const STORAGE_KEY = "survey_safar_3d_save_v10";
     const defaultSave = {
       coins: 150,
       bestScore: 0,
@@ -644,15 +644,15 @@
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x3b1d5e);
-    scene.fog = new THREE.FogExp2(0x3b1d5e, 0.0095);
+    scene.fog = new THREE.FogExp2(0x3b1d5e, 0.0092);
 
     const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 250);
 
-    const hemiLight = new THREE.HemisphereLight(0xffb4e6, 0x2a1847, 1.3);
+    const hemiLight = new THREE.HemisphereLight(0xffb4e6, 0x2a1847, 1.35);
     hemiLight.position.set(0, 50, 0);
     scene.add(hemiLight);
 
-    const dirLight = new THREE.DirectionalLight(0xffd670, 1.45);
+    const dirLight = new THREE.DirectionalLight(0xffd670, 1.5);
     dirLight.position.set(16, 32, 18);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.set(1024, 1024);
@@ -674,15 +674,15 @@
 
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(36, TRACK_LENGTH),
-      new THREE.MeshStandardMaterial({ color: 0x382659, roughness: 0.85 })
+      new THREE.MeshStandardMaterial({ color: 0x3b2463, roughness: 0.85 })
     );
     ground.rotation.x = -Math.PI / 2;
     ground.position.set(0, 0, -TRACK_LENGTH * 0.4);
     ground.receiveShadow = true;
     scene.add(ground);
 
-    const railMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.72, roughness: 0.25 });
-    const sleeperMat = new THREE.MeshStandardMaterial({ color: 0x6b3e4b, roughness: 0.85 });
+    const railMat = new THREE.MeshStandardMaterial({ color: 0xa1a1aa, metalness: 0.75, roughness: 0.25 });
+    const sleeperMat = new THREE.MeshStandardMaterial({ color: 0x7c3f58, roughness: 0.85 });
     const railGeo = new THREE.BoxGeometry(0.15, 0.16, TRACK_LENGTH);
     const sleeperGeo = new THREE.BoxGeometry(11.5, 0.14, 0.38);
 
@@ -704,13 +704,20 @@
       sleepers.push(sleeper);
     }
 
+    // Vibrant Subway Surfers neon/street buildings
     const buildings = [];
-    const bldgColors = [0x462269, 0x562678, 0x371b54, 0x632b82];
-    const trimMat = new THREE.MeshStandardMaterial({
-      color: 0xfbbf24,
-      emissive: 0xd97706,
-      emissiveIntensity: 0.35,
-      roughness: 0.4
+    const bldgColors = [0x4c1d95, 0x6d28d9, 0x3b1766, 0x5b21b6];
+    const neonYellowMat = new THREE.MeshStandardMaterial({
+      color: 0xfde047,
+      emissive: 0xf59e0b,
+      emissiveIntensity: 0.55,
+      roughness: 0.35
+    });
+    const neonPinkMat = new THREE.MeshStandardMaterial({
+      color: 0xf472b6,
+      emissive: 0xdb2777,
+      emissiveIntensity: 0.5,
+      roughness: 0.35
     });
 
     for (let i = 0; i < 24; i++) {
@@ -720,16 +727,19 @@
       const dLen = 12 + (i % 3) * 4;
       const bldg = new THREE.Mesh(
         new THREE.BoxGeometry(w, h, dLen),
-        new THREE.MeshStandardMaterial({ color: bldgColors[i % bldgColors.length], roughness: 0.75 })
+        new THREE.MeshStandardMaterial({ color: bldgColors[i % bldgColors.length], roughness: 0.72 })
       );
       const zPos = 8 - Math.floor(i / 2) * 18;
       bldg.position.set(side * (11.5 + w * 0.5), h * 0.5, zPos);
       bldg.castShadow = true;
       bldg.receiveShadow = true;
 
-      const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.32, h * 0.85, 0.32), trimMat);
-      pillar.position.set(-side * (w * 0.44), 0, dLen * 0.42);
-      bldg.add(pillar);
+      const signPanel = new THREE.Mesh(
+        new THREE.BoxGeometry(0.32, 2.4, dLen * 0.55),
+        i % 2 === 0 ? neonYellowMat : neonPinkMat
+      );
+      signPanel.position.set(-side * (w * 0.45), -h * 0.15, 0);
+      bldg.add(signPanel);
 
       scene.add(bldg);
       buildings.push(bldg);
@@ -783,10 +793,21 @@
     menuBackdropGroup.add(wallMesh, bagMesh);
     scene.add(menuBackdropGroup);
 
-    const trainShellMat = new THREE.MeshStandardMaterial({
-      color: 0x3f2e78,
-      metalness: 0.35,
-      roughness: 0.32
+    // Ribbed Maroon/Plum Subway Bogie Train (inspired by reference screenshot)
+    const trainFrameMat = new THREE.MeshStandardMaterial({
+      color: 0x6d1d3b,
+      metalness: 0.32,
+      roughness: 0.36
+    });
+    const trainRibMat = new THREE.MeshStandardMaterial({
+      color: 0x4c142b,
+      metalness: 0.4,
+      roughness: 0.42
+    });
+    const trainInnerMat = new THREE.MeshStandardMaterial({
+      color: 0x381f6e,
+      metalness: 0.25,
+      roughness: 0.45
     });
     const trainChassisMat = new THREE.MeshStandardMaterial({
       color: 0x1e1638,
@@ -800,42 +821,53 @@
       roughness: 0.2
     });
 
-    function createWideRoundedTrainMesh(width, height, length) {
+    function createRibbedSubwayTrainMesh(width, height, length) {
       const g = new THREE.Group();
       const halfW = width * 0.5;
-      const bodyTopY = height - 0.55;
 
-      const shape = new THREE.Shape();
-      shape.moveTo(-halfW, 0.36);
-      shape.lineTo(-halfW, bodyTopY);
-      shape.quadraticCurveTo(-halfW, height, -halfW * 0.48, height);
-      shape.lineTo(halfW * 0.48, height);
-      shape.quadraticCurveTo(halfW, height, halfW, bodyTopY);
-      shape.lineTo(halfW, 0.36);
-      shape.closePath();
-
-      const extrudeGeo = new THREE.ExtrudeGeometry(shape, {
-        depth: length,
-        bevelEnabled: true,
-        bevelSegments: 4,
-        steps: 1,
-        bevelSize: 0.08,
-        bevelThickness: 0.12
-      });
-      extrudeGeo.translate(0, 0, -length * 0.5);
-
-      const shell = new THREE.Mesh(extrudeGeo, trainShellMat);
-      shell.castShadow = true;
-      shell.receiveShadow = true;
-
-      const chassis = new THREE.Mesh(new THREE.BoxGeometry(width - 0.06, 0.38, length + 0.16), trainChassisMat);
-      chassis.position.set(0, 0.2, 0);
+      // Dark bottom chassis
+      const chassis = new THREE.Mesh(new THREE.BoxGeometry(width - 0.04, 0.42, length + 0.14), trainChassisMat);
+      chassis.position.set(0, 0.21, 0);
       chassis.castShadow = true;
 
-      g.add(shell, chassis);
+      // Inner core body
+      const core = new THREE.Mesh(new THREE.BoxGeometry(width - 0.16, height - 0.42, length - 0.1), trainInnerMat);
+      core.position.set(0, 0.42 + (height - 0.42) * 0.5, 0);
+      core.castShadow = true;
+      core.receiveShadow = true;
 
-      const numWindows = Math.max(2, Math.floor(length / 3.2));
-      const winGeo = new THREE.BoxGeometry(0.1, 0.76, 1.45);
+      // Left & Right side walls with recessed rib strips
+      const sideWallGeo = new THREE.BoxGeometry(0.18, height - 0.36, length);
+      for (const side of [-1, 1]) {
+        const wall = new THREE.Mesh(sideWallGeo, trainFrameMat);
+        wall.position.set(side * (halfW - 0.05), 0.36 + (height - 0.36) * 0.5, 0);
+        wall.castShadow = true;
+        wall.receiveShadow = true;
+        g.add(wall);
+      }
+
+      // Top roof side rails + cross ribs (like ribbed bogie roof)
+      const topRailGeo = new THREE.BoxGeometry(0.32, 0.24, length + 0.08);
+      for (const side of [-1, 1]) {
+        const topRail = new THREE.Mesh(topRailGeo, trainFrameMat);
+        topRail.position.set(side * (halfW - 0.1), height, 0);
+        topRail.castShadow = true;
+        g.add(topRail);
+      }
+
+      const numRibs = Math.max(3, Math.floor(length / 2.6));
+      const ribGeo = new THREE.BoxGeometry(width + 0.04, 0.14, 0.28);
+      for (let i = 0; i < numRibs; i++) {
+        const rz = -length * 0.44 + (i / Math.max(1, numRibs - 1)) * (length * 0.88);
+        const rib = new THREE.Mesh(ribGeo, trainRibMat);
+        rib.position.set(0, height + 0.04, rz);
+        rib.castShadow = true;
+        g.add(rib);
+      }
+
+      // Glowing yellow windows along sides
+      const numWindows = Math.max(2, Math.floor(length / 3.4));
+      const winGeo = new THREE.BoxGeometry(0.08, 0.68, 1.35);
       for (let i = 0; i < numWindows; i++) {
         const wz = -length * 0.36 + (i / Math.max(1, numWindows - 1)) * (length * 0.72);
         for (const side of [-1, 1]) {
@@ -845,6 +877,7 @@
         }
       }
 
+      g.add(chassis, core);
       return g;
     }
 
@@ -1140,7 +1173,7 @@
         const h = 3.25;
         const moveDir = patternType === 2 ? 1 : -1;
         const trainSpeed = moveDir > 0 ? 5.5 : 4.2;
-        const mesh = createWideRoundedTrainMesh(2.85, h, len);
+        const mesh = createRibbedSubwayTrainMesh(2.85, h, len);
         mesh.position.set(LANES[laneA], 0, zStart);
         scene.add(mesh);
         obstacles.push({
@@ -1165,7 +1198,7 @@
         const h = 3.15;
         for (const l of [laneA, laneB]) {
           const moveDir = l === laneA ? 1 : -1;
-          const mesh = createWideRoundedTrainMesh(2.85, h, len);
+          const mesh = createRibbedSubwayTrainMesh(2.85, h, len);
           mesh.position.set(LANES[l], 0, zStart);
           scene.add(mesh);
           obstacles.push({
@@ -1376,7 +1409,6 @@
       playTone(760, 0.24, "sawtooth", 0.09);
     }
 
-    // Keyboard controls
     window.addEventListener("keydown", (e) => {
       if (["ArrowLeft", "ArrowRight", "ArrowUp", "Space"].includes(e.code)) {
         e.preventDefault();
@@ -1387,7 +1419,6 @@
       else if (e.code === "KeyH") activateHoverboard();
     });
 
-    // Touch & pointer controls: tap anywhere/runner to jump, swipe left/right to move lanes
     let pointerDownX = 0;
     let pointerDownY = 0;
     let pointerDownTime = 0;
