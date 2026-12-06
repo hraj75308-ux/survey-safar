@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SURVEY SAFAR 3D</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #4fa3e3;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .hud-top {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .stats-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: rgba(15, 23, 42, 0.72);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    .btn {
+      pointer-events: auto;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      font-weight: 700;
+      transition: transform 0.12s ease, filter 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-dark {
+      background: rgba(15, 23, 42, 0.78);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 10px 18px;
+      font-size: 14px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    .btn-dark:hover {
+      filter: brightness(1.12);
+    }
+
+    .menu-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at center, rgba(15, 23, 42, 0.12) 0%, rgba(15, 23, 42, 0.45) 100%);
+    }
+
+    .menu-overlay.hidden {
+      display: none;
+    }
+
+    .game-title {
+      font-size: clamp(34px, 7vw, 68px);
+      font-weight: 900;
+      color: #fbbf24;
+      text-align: center;
+      letter-spacing: 2px;
+      text-shadow:
+        0 4px 0 #92400e,
+        0 10px 24px rgba(0, 0, 0, 0.45);
+      margin-bottom: 10px;
+    }
+
+    .controls-hint {
+      color: #ffffff;
+      font-size: clamp(12px, 2.2vw, 15px);
+      font-weight: 600;
+      text-align: center;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+      margin-bottom: 24px;
+      padding: 0 12px;
+    }
+
+    .play-btn {
+      background: linear-gradient(180deg, #ffae19 0%, #f97316 100%);
+      color: #ffffff;
+      font-size: clamp(18px, 3vw, 24px);
+      padding: 16px 46px;
+      border-radius: 999px;
+      box-shadow:
+        0 6px 0 #c2410c,
+        0 14px 28px rgba(0, 0, 0, 0.35);
+      margin-bottom: 14px;
+    }
+
+    .play-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .hoverboard-badge {
+      background: rgba(15, 23, 42, 0.78);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      backdrop-filter: blur(8px);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 12px;
+      z-index: 25;
+      width: min(92vw, 540px);
+    }
+
+    .bottom-nav .btn-dark {
+      flex: 1;
+      text-align: center;
+      padding: 12px 10px;
+      font-size: 14px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: min(94vw, 440px);
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #fbbf24;
+    }
+
+    .close-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border-radius: 10px;
+      width: 34px;
+      height: 34px;
+      font-size: 16px;
+    }
+
+    .modal-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      gap: 12px;
+    }
+
+    .modal-row:last-child {
+      border-bottom: none;
+    }
+
+    .action-btn {
+      background: #2563eb;
+      color: #fff;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+
+    .action-btn.gold {
+      background: #d97706;
+    }
+
+    .action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .gameover-box {
+      text-align: center;
+    }
+
+    .gameover-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 16px 0 20px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+
+    .stat-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: #fbbf24;
+    }
+
+    #status-tag {
+      position: fixed;
+      bottom: 6px;
+      left: 10px;
+      z-index: 15;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.75);
+      background: rgba(15, 23, 42, 0.45);
+      padding: 3px 8px;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <div class="hud-top">
+    <div class="stats-group">
+      <div class="pill">SCORE <span id="score-val">0</span></div>
+      <div class="pill">COINS <span id="coins-val">0</span></div>
+    </div>
+    <button id="settings-btn" class="btn btn-dark">Settings</button>
+  </div>
+
+  <div id="menu-overlay" class="menu-overlay">
+    <div class="game-title">SURVEY SAFAR 3D</div>
+    <div class="controls-hint">Swipe or Arrow Keys to Move • Up / Space to Jump • Down to Roll</div>
+    <button id="play-btn" class="btn play-btn">Press to Play</button>
+    <div id="menu-hoverboard" class="hoverboard-badge">Hoverboard: Ready (0)</div>
+  </div>
+
+  <div id="bottom-nav" class="bottom-nav">
+    <button id="top-run-btn" class="btn btn-dark">Top Run</button>
+    <button id="me-btn" class="btn btn-dark">Me</button>
+    <button id="shop-btn" class="btn btn-dark">Shop</button>
+  </div>
+
+  <div id="status-tag">Loading assets...</div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">Settings</div>
+        <button class="btn close-btn" data-close="settings-modal">✕</button>
+      </div>
+      <div class="modal-row">
+        <div>
+          <div style="font-weight:700;">Sound Effects</div>
+          <div style="font-size:12px;color:#94a3b8;">Jump, roll, coin &amp; crash audio</div>
+        </div>
+        <button id="sound-toggle-btn" class="btn action-btn">ON</button>
+      </div>
+      <div class="modal-row">
+        <div>
+          <div style="font-weight:700;">Reset Best Score</div>
+          <div style="font-size:12px;color:#94a3b8;">Keep coins &amp; hoverboards</div>
+        </div>
+        <button id="reset-best-btn" class="btn action-btn gold">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Run Modal -->
+  <div id="top-run-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">Top Run</div>
+        <button class="btn close-btn" data-close="top-run-modal">✕</button>
+      </div>
+      <div class="modal-row">
+        <span>Best Score</span>
+        <strong id="best-score-val" style="color:#fbbf24;">0</strong>
+      </div>
+      <div class="modal-row">
+        <span>Total Coins</span>
+        <strong id="total-coins-val" style="color:#fde68a;">0</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Me Modal -->
+  <div id="me-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">Me</div>
+        <button class="btn close-btn" data-close="me-modal">✕</button>
+      </div>
+      <div class="modal-row">
+        <div>
+          <div style="font-weight:700;">Runner Character</div>
+          <div style="font-size:12px;color:#94a3b8;">Model: runner.glb</div>
+        </div>
+        <span style="color:#4ade80;font-weight:700;">Equipped</span>
+      </div>
+      <div class="modal-row">
+        <div>
+          <div style="font-weight:700;">Hoverboards Owned</div>
+          <div style="font-size:12px;color:#94a3b8;">Press H or double-tap in run</div>
+        </div>
+        <strong id="me-hb-val" style="color:#fbbf24;">0</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shop Modal -->
+  <div id="shop-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">Shop</div>
+        <button class="btn close-btn" data-close="shop-modal">✕</button>
+      </div>
+      <div class="modal-row">
+        <div>
+          <div style="font-weight:700;">Hoverboard (+1)</div>
+          <div style="font-size:12px;color:#94a3b8;">Protects from 1 crash for 8s</div>
+        </div>
+        <button id="buy-hb-btn" class="btn action-btn gold">Buy (50 Coins)</button>
+      </div>
+      <div class="modal-row">
+        <div>
+          <div style="font-weight:700;">Coin Pack (+100)</div>
+          <div style="font-size:12px;color:#94a3b8;">Free starter boost</div>
+        </div>
+        <button id="free-coins-btn" class="btn action-btn">Claim +100</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Modal -->
+  <div id="gameover-modal" class="modal-backdrop">
+    <div class="modal-card gameover-box">
+      <div class="modal-title">Run Ended!</div>
+      <div class="gameover-stats">
+        <div class="stat-box">
+          <div class="stat-label">SCORE</div>
+          <div id="go-score" class="stat-val">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">BEST</div>
+          <div id="go-best" class="stat-val">0</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;">
+        <button id="retry-btn" class="btn play-btn" style="margin:0;padding:12px 28px;font-size:17px;">Run Again</button>
+        <button id="home-btn" class="btn btn-dark">Home</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+    const STORAGE_KEY = "survey_safar_3d_save_v1";
+    const defaultSave = {
+      coins: 150,
+      bestScore: 0,
+      hoverboards: 1,
+      sound: true
+    };
+
+    function loadSave() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultSave, ...JSON.parse(raw) } : { ...defaultSave };
+      } catch {
+        return { ...defaultSave };
+      }
+    }
+
+    const save = loadSave();
+    function persistSave() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(save));
+      } catch {}
+    }
+
+    // Simple Web Audio SFX
+    let audioCtx = null;
+    function playTone(freq, duration, type = "sine", vol = 0.08) {
+      if (!save.sound) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch {}
+    }
+
+    // Scene setup
+    const canvas = document.getElementById("game-canvas");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x63b3ed);
+    scene.fog = new THREE.FogExp2(0x63b3ed, 0.011);
+
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 240);
+
+    // Lights
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x334155, 1.15);
+    hemiLight.position.set(0, 50, 0);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.35);
+    dirLight.position.set(16, 32, 18);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.set(1024, 1024);
+    dirLight.shadow.camera.near = 2;
+    dirLight.shadow.camera.far = 120;
+    const d = 28;
+    dirLight.shadow.camera.left = -d;
+    dirLight.shadow.camera.right = d;
+    dirLight.shadow.camera.top = d;
+    dirLight.shadow.camera.bottom = -d;
+    scene.add(dirLight);
+
+    // Track constants
+    const LANE_WIDTH = 3.2;
+    const LANES = [-LANE_WIDTH, 0, LANE_WIDTH];
+    const TRACK_LENGTH = 220;
+    const GRAVITY = -36;
+    const JUMP_VEL = 13.5;
+
+    // Ground & Railway track
+    const groundGeo = new THREE.PlaneGeometry(36, TRACK_LENGTH);
+    const groundMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.9 });
+    const ground = new THREE.Mesh(groundGeo, groundMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.set(0, 0, -TRACK_LENGTH * 0.4);
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    const railMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.6, roughness: 0.35 });
+    const sleeperMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.9 });
+    const railGeo = new THREE.BoxGeometry(0.14, 0.16, TRACK_LENGTH);
+    const sleeperGeo = new THREE.BoxGeometry(11.5, 0.12, 0.35);
+
+    for (const laneX of LANES) {
+      for (const offset of [-0.65, 0.65]) {
+        const rail = new THREE.Mesh(railGeo, railMat);
+        rail.position.set(laneX + offset, 0.08, -TRACK_LENGTH * 0.4);
+        rail.receiveShadow = true;
+        scene.add(rail);
+      }
+    }
+
+    const sleepers = [];
+    for (let i = 0; i < 65; i++) {
+      const sleeper = new THREE.Mesh(sleeperGeo, sleeperMat);
+      sleeper.position.set(0, 0.04, 10 - i * 3.2);
+      sleeper.receiveShadow = true;
+      scene.add(sleeper);
+      sleepers.push(sleeper);
+    }
+
+    // Scenery buildings along sides
+    const buildings = [];
+    const bldgColors = [0x334155, 0x3b4d63, 0x2d3b4e, 0x475569];
+    for (let i = 0; i < 24; i++) {
+      const side = i % 2 === 0 ? -1 : 1;
+      const w = 7 + (i % 4) * 2.5;
+      const h = 16 + ((i * 7) % 22);
+      const dLen = 12 + (i % 3) * 4;
+      const mat = new THREE.MeshStandardMaterial({
+        color: bldgColors[i % bldgColors.length],
+        roughness: 0.85
+      });
+      const bldg = new THREE.Mesh(new THREE.BoxGeometry(w, h, dLen), mat);
+      const zPos = 8 - Math.floor(i / 2) * 18;
+      bldg.position.set(side * (11.5 + w * 0.5), h * 0.5, zPos);
+      bldg.castShadow = true;
+      bldg.receiveShadow = true;
+      scene.add(bldg);
+      buildings.push(bldg);
+    }
+
+    // Fallback character builders
+    function createFallbackRunner() {
+      const group = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(0.85, 1.15, 0.5),
+        new THREE.MeshStandardMaterial({ color: 0xec4899 })
+      );
+      body.position.y = 1.05;
+      body.castShadow = true;
+
+      const head = new THREE.Mesh(
+        new THREE.BoxGeometry(0.65, 0.65, 0.65),
+        new THREE.MeshStandardMaterial({ color: 0xfde68a })
+      );
+      head.position.y = 1.98;
+      head.castShadow = true;
+
+      const legGeo = new THREE.BoxGeometry(0.32, 0.65, 0.35);
+      const legMat = new THREE.MeshStandardMaterial({ color: 0x1e293b });
+      const legL = new THREE.Mesh(legGeo, legMat);
+      legL.position.set(-0.22, 0.33, 0);
+      const legR = new THREE.Mesh(legGeo, legMat);
+      legR.position.set(0.22, 0.33, 0);
+
+      group.add(body, head, legL, legR);
+      return group;
+    }
+
+    function createFallbackPolice() {
+      const group = new THREE.Group();
+      const coat = new THREE.Mesh(
+        new THREE.BoxGeometry(0.95, 1.25, 0.55),
+        new THREE.MeshStandardMaterial({ color: 0x1d4ed8 })
+      );
+      coat.position.y = 1.1;
+      coat.castShadow = true;
+
+      const head = new THREE.Mesh(
+        new THREE.BoxGeometry(0.68, 0.68, 0.68),
+        new THREE.MeshStandardMaterial({ color: 0xd97706 })
+      );
+      head.position.y = 2.08;
+      head.castShadow = true;
+
+      const cap = new THREE.Mesh(
+        new THREE.BoxGeometry(0.76, 0.24, 0.78),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a })
+      );
+      cap.position.y = 2.52;
+
+      group.add(coat, head, cap);
+      return group;
+    }
+
+    function normalizeModel(root, targetHeight) {
+      root.traverse((obj) => {
+        if (obj.isMesh) {
+          obj.castShadow = true;
+          obj.receiveShadow = true;
+        }
+      });
+      const box = new THREE.Box3().setFromObject(root);
+      const size = new THREE.Vector3();
+      box.getSize(size);
+      const maxDim = Math.max(size.y, 0.001);
+      const scale = targetHeight / maxDim;
+      root.scale.setScalar(scale);
+
+      const scaledBox = new THREE.Box3().setFromObject(root);
+      const center = new THREE.Vector3();
+      scaledBox.getCenter(center);
+      root.position.x -= center.x;
+      root.position.z -= center.z;
+      root.position.y -= scaledBox.min.y;
+
+      const wrapper = new THREE.Group();
+      wrapper.add(root);
+      return wrapper;
+    }
+
+    // Player & Police roots
+    const playerRoot = new THREE.Group();
+    const runnerVisualSlot = new THREE.Group();
+    playerRoot.add(runnerVisualSlot);
+    runnerVisualSlot.add(createFallbackRunner());
+
+    // Hoverboard visual mesh
+    const hoverboardMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.95, 0.14, 2.1),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.45 })
+    );
+    hoverboardMesh.position.y = 0.1;
+    hoverboardMesh.visible = false;
+    playerRoot.add(hoverboardMesh);
+
+    scene.add(playerRoot);
+
+    const policeRoot = new THREE.Group();
+    const policeVisualSlot = new THREE.Group();
+    policeRoot.add(policeVisualSlot);
+    policeVisualSlot.add(createFallbackPolice());
+    scene.add(policeRoot);
+
+    // Load custom GLB models
+    const loader = new GLTFLoader();
+    let runnerLoaded = false;
+    let policeLoaded = false;
+    const statusTag = document.getElementById("status-tag");
+
+    function updateStatusTag() {
+      const rTxt = runnerLoaded ? "runner.glb ✓" : "runner.glb (fallback)";
+      const pTxt = policeLoaded ? "polic.glb ✓" : "polic.glb (fallback)";
+      statusTag.textContent = `Assets: ${rTxt} • ${pTxt}`;
+    }
+    updateStatusTag();
+
+    loader.load(
+      "./runner.glb",
+      (gltf) => {
+        const model = normalizeModel(gltf.scene, 2.25);
+        model.rotation.y = Math.PI; // face away from chase camera down track
+        runnerVisualSlot.clear();
+        runnerVisualSlot.add(model);
+        runnerLoaded = true;
+        updateStatusTag();
+      },
+      undefined,
+      () => {
+        runnerLoaded = false;
+        updateStatusTag();
+      }
+    );
+
+    loader.load(
+      "./polic.glb",
+      (gltf) => {
+        const model = normalizeModel(gltf.scene, 2.45);
+        model.rotation.y = Math.PI;
+        policeVisualSlot.clear();
+        policeVisualSlot.add(model);
+        policeLoaded = true;
+        updateStatusTag();
+      },
+      undefined,
+      () => {
+        policeLoaded = false;
+        updateStatusTag();
+      }
+    );
+
+    // Obstacles & Coins pools
+    const obstacles = [];
+    const coins = [];
+
+    const trainMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.45 });
+    const barrierMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.5 });
+    const coinGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.14, 18);
+    const coinMat = new THREE.MeshStandardMaterial({
+      color: 0xfacc15,
+      emissive: 0xca8a04,
+      emissiveIntensity: 0.35,
+      metalness: 0.6,
+      roughness: 0.25
+    });
+
+    function clearWorldItems() {
+      for (const ob of obstacles) scene.remove(ob.mesh);
+      obstacles.length = 0;
+      for (const c of coins) scene.remove(c.mesh);
+      coins.length = 0;
+    }
+
+    function spawnCoinAt(laneIndex, yPos, zPos) {
+      const mesh = new THREE.Mesh(coinGeo, coinMat);
+      mesh.rotation.z = Math.PI / 2;
+      mesh.position.set(LANES[laneIndex], yPos, zPos);
+      mesh.castShadow = true;
+      scene.add(mesh);
+      coins.push({ mesh, collected: false });
+    }
+
+    function spawnPattern(zStart) {
+      const patternType = Math.floor(Math.random() * 4);
+      const laneA = Math.floor(Math.random() * 3);
+      const laneB = (laneA + 1 + Math.floor(Math.random() * 2)) % 3;
+
+      if (patternType === 0) {
+        // Long train in laneA, coins on roof & coins in laneB
+        const len = 14;
+        const h = 3.2;
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(2.3, h, len), trainMat);
+        mesh.position.set(LANES[laneA], h * 0.5, zStart);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        scene.add(mesh);
+        obstacles.push({ mesh, type: "train", lane: laneA, halfW: 1.15, height: h, halfD: len * 0.5 });
+
+        for (let k = -2; k <= 2; k++) {
+          spawnCoinAt(laneA, h + 0.85, zStart + k * 2.2);
+          spawnCoinAt(laneB, 1.1, zStart + k * 2.4);
+        }
+      } else if (patternType === 1) {
+        // Low barrier in laneA
+        const len = 1.2;
+        const h = 1.25;
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(2.3, h, len), barrierMat);
+        mesh.position.set(LANES[laneA], h * 0.5, zStart);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        scene.add(mesh);
+        obstacles.push({ mesh, type: "barrier", lane: laneA, halfW: 1.15, height: h, halfD: len * 0.5 });
+
+        spawnCoinAt(laneA, 2.5, zStart);
+        for (let k = -1; k <= 1; k++) {
+          spawnCoinAt(laneB, 1.1, zStart + k * 2.5);
+        }
+      } else if (patternType === 2) {
+        // Two trains in two lanes, leaving one clear lane
+        const len = 10;
+        const h = 3.0;
+        for (const l of [laneA, laneB]) {
+          const mesh = new THREE.Mesh(new THREE.BoxGeometry(2.3, h, len), trainMat);
+          mesh.position.set(LANES[l], h * 0.5, zStart);
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          scene.add(mesh);
+          obstacles.push({ mesh, type: "train", lane: l, halfW: 1.15, height: h, halfD: len * 0.5 });
+        }
+        const clearLane = 3 - laneA - laneB;
+        for (let k = -2; k <= 2; k++) {
+          spawnCoinAt(clearLane, 1.1, zStart + k * 2.3);
+        }
+      } else {
+        // Coin arc
+        for (let k = 0; k < 5; k++) {
+          const arcY = 1.0 + Math.sin((k / 4) * Math.PI) * 2.2;
+          spawnCoinAt(laneA, arcY, zStart - k * 2.4);
+        }
+      }
+    }
+
+    // Game state
+    let mode = "menu"; // "menu" | "playing" | "gameover"
+    let currentLane = 1;
+    let playerY = 0;
+    let velY = 0;
+    let isGrounded = true;
+    let rollTimer = 0;
+    let speed = 17;
+    let score = 0;
+    let runCoins = 0;
+    let hoverboardTimer = 0;
+    let invulnTimer = 0;
+    let nextSpawnZ = -35;
+
+    // UI elements
+    const scoreEl = document.getElementById("score-val");
+    const coinsEl = document.getElementById("coins-val");
+    const menuOverlay = document.getElementById("menu-overlay");
+    const bottomNav = document.getElementById("bottom-nav");
+    const menuHbEl = document.getElementById("menu-hoverboard");
+    const bestScoreEl = document.getElementById("best-score-val");
+    const totalCoinsEl = document.getElementById("total-coins-val");
+    const meHbEl = document.getElementById("me-hb-val");
+    const buyHbBtn = document.getElementById("buy-hb-btn");
+    const soundToggleBtn = document.getElementById("sound-toggle-btn");
+    const goModal = document.getElementById("gameover-modal");
+    const goScoreEl = document.getElementById("go-score");
+    const goBestEl = document.getElementById("go-best");
+
+    function refreshUI() {
+      scoreEl.textContent = Math.floor(score);
+      coinsEl.textContent = save.coins;
+      menuHbEl.textContent = `Hoverboard: Ready (${save.hoverboards})`;
+      bestScoreEl.textContent = save.bestScore;
+      totalCoinsEl.textContent = save.coins;
+      meHbEl.textContent = save.hoverboards;
+      buyHbBtn.disabled = save.coins < 50;
+      soundToggleBtn.textContent = save.sound ? "ON" : "OFF";
+      hoverboardMesh.visible = hoverboardTimer > 0;
+    }
+    refreshUI();
+
+    function resetPositions() {
+      currentLane = 1;
+      playerY = 0;
+      velY = 0;
+      isGrounded = true;
+      rollTimer = 0;
+      hoverboardTimer = 0;
+      invulnTimer = 0;
+      speed = 17;
+      score = 0;
+      runCoins = 0;
+      nextSpawnZ = -35;
+
+      playerRoot.position.set(LANES[currentLane], 0, 0);
+      playerRoot.scale.set(1, 1, 1);
+      policeRoot.position.set(LANES[currentLane], 0, 5.2);
+      camera.position.set(0, 5.2, 8.2);
+      camera.lookAt(0, 2.0, -10);
+
+      clearWorldItems();
+      for (let z = -35; z >= -145; z -= 26) {
+        spawnPattern(z);
+        nextSpawnZ = z - 26;
+      }
+      refreshUI();
+    }
+
+    function startGame() {
+      goModal.classList.remove("open");
+      menuOverlay.classList.add("hidden");
+      bottomNav.style.display = "none";
+      resetPositions();
+      mode = "playing";
+      playTone(520, 0.12, "triangle", 0.08);
+    }
+
+    function triggerGameOver() {
+      mode = "gameover";
+      const finalScore = Math.floor(score);
+      if (finalScore > save.bestScore) {
+        save.bestScore = finalScore;
+      }
+      persistSave();
+      refreshUI();
+      playTone(150, 0.32, "sawtooth", 0.1);
+      goScoreEl.textContent = finalScore;
+      goBestEl.textContent = save.bestScore;
+      goModal.classList.add("open");
+    }
+
+    function returnHome() {
+      goModal.classList.remove("open");
+      menuOverlay.classList.remove("hidden");
+      bottomNav.style.display = "flex";
+      resetPositions();
+      mode = "menu";
+    }
+
+    // Player actions
+    function moveLane(delta) {
+      if (mode !== "playing") return;
+      const next = Math.max(0, Math.min(2, currentLane + delta));
+      if (next !== currentLane) {
+        currentLane = next;
+        playTone(360, 0.06, "sine", 0.05);
+      }
+    }
+
+    function jump() {
+      if (mode !== "playing") return;
+      if (isGrounded) {
+        velY = JUMP_VEL;
+        isGrounded = false;
+        rollTimer = 0;
+        playerRoot.scale.set(1, 1, 1);
+        playTone(460, 0.11, "sine", 0.07);
+      }
+    }
+
+    function roll() {
+      if (mode !== "playing") return;
+      if (!isGrounded) {
+        velY = Math.min(velY - 12, -16);
+      }
+      rollTimer = 0.55;
+      playTone(240, 0.09, "triangle", 0.06);
+    }
+
+    function activateHoverboard() {
+      if (mode !== "playing") return;
+      if (hoverboardTimer <= 0 && save.hoverboards > 0) {
+        save.hoverboards -= 1;
+        hoverboardTimer = 8.0;
+        invulnTimer = Math.max(invulnTimer, 1.0);
+        persistSave();
+        refreshUI();
+        playTone(680, 0.18, "triangle", 0.09);
+      }
+    }
+
+    // Keyboard controls
+    window.addEventListener("keydown", (e) => {
+      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"].includes(e.code)) {
+        e.preventDefault();
+      }
+      if (e.code === "ArrowLeft" || e.code === "KeyA") moveLane(-1);
+      else if (e.code === "ArrowRight" || e.code === "KeyD") moveLane(1);
+      else if (e.code === "ArrowUp" || e.code === "KeyW" || e.code === "Space") {
+        if (mode === "menu") startGame();
+        else jump();
+      } else if (e.code === "ArrowDown" || e.code === "KeyS") roll();
+      else if (e.code === "KeyH") activateHoverboard();
+    });
+
+    // Touch swipe & double-tap controls
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let lastTapTime = 0;
+
+    canvas.addEventListener(
+      "touchstart",
+      (e) => {
+        if (!e.touches.length) return;
+        const t = e.touches[0];
+        touchStartX = t.clientX;
+        touchStartY = t.clientY;
+
+        const now = Date.now();
+        if (now - lastTapTime < 280) {
+          activateHoverboard();
+        }
+        lastTapTime = now;
+      },
+      { passive: true }
+    );
+
+    canvas.addEventListener(
+      "touchend",
+      (e) => {
+        if (!e.changedTouches.length || mode !== "playing") return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - touchStartX;
+        const dy = t.clientY - touchStartY;
+        const absX = Math.abs(dx);
+        const absY = Math.abs(dy);
+
+        if (Math.max(absX, absY) < 26) return;
+        if (absX > absY) {
+          moveLane(dx > 0 ? 1 : -1);
+        } else {
+          if (dy < 0) jump();
+          else roll();
+        }
+      },
+      { passive: true }
+    );
+
+    // UI button bindings
+    document.getElementById("play-btn").addEventListener("click", startGame);
+    document.getElementById("retry-btn").addEventListener("click", startGame);
+    document.getElementById("home-btn").addEventListener("click", returnHome);
+
+    document.getElementById("settings-btn").addEventListener("click", () => {
+      document.getElementById("settings-modal").classList.add("open");
+    });
+    document.getElementById("top-run-btn").addEventListener("click", () => {
+      refreshUI();
+      document.getElementById("top-run-modal").classList.add("open");
+    });
+    document.getElementById("me-btn").addEventListener("click", () => {
+      refreshUI();
+      document.getElementById("me-modal").classList.add("open");
+    });
+    document.getElementById("shop-btn").addEventListener("click", () => {
+      refreshUI();
+      document.getElementById("shop-modal").classList.add("open");
+    });
+
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById(btn.getAttribute("data-close")).classList.remove("open");
+      });
+    });
+
+    soundToggleBtn.addEventListener("click", () => {
+      save.sound = !save.sound;
+      persistSave();
+      refreshUI();
+    });
+
+    document.getElementById("reset-best-btn").addEventListener("click", () => {
+      save.bestScore = 0;
+      persistSave();
+      refreshUI();
+    });
+
+    buyHbBtn.addEventListener("click", () => {
+      if (save.coins >= 50) {
+        save.coins -= 50;
+        save.hoverboards += 1;
+        persistSave();
+        refreshUI();
+        playTone(620, 0.12, "sine", 0.08);
+      }
+    });
+
+    document.getElementById("free-coins-btn").addEventListener("click", () => {
+      save.coins += 100;
+      persistSave();
+      refreshUI();
+      playTone(740, 0.14, "sine", 0.08);
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Main loop
+    resetPositions();
+    let lastTime = performance.now();
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      if (mode === "menu") {
+        // Gentle idle preview on live 3D homepage
+        const t = now * 0.002;
+        playerRoot.position.x = THREE.MathUtils.lerp(playerRoot.position.x, LANES[1], 0.1);
+        playerRoot.position.y = Math.abs(Math.sin(t * 2)) * 0.18;
+        policeRoot.position.x = THREE.MathUtils.lerp(policeRoot.position.x, LANES[0], 0.08);
+        policeRoot.position.y = Math.abs(Math.cos(t * 2)) * 0.15;
+        camera.position.set(Math.sin(t * 0.35) * 1.1, 4.2, 7.6);
+        camera.lookAt(0, 1.8, -8);
+        renderer.render(scene, camera);
+        return;
+      }
+
+      if (mode === "playing") {
+        speed = Math.min(34, speed + dt * 0.35);
+        score += speed * dt * 1.4;
+        scoreEl.textContent = Math.floor(score);
+
+        if (hoverboardTimer > 0) {
+          hoverboardTimer = Math.max(0, hoverboardTimer - dt);
+          hoverboardMesh.visible = hoverboardTimer > 0;
+        }
+        if (invulnTimer > 0) {
+          invulnTimer = Math.max(0, invulnTimer - dt);
+        }
+
+        // Scroll sleepers & buildings
+        for (const s of sleepers) {
+          s.position.z += speed * dt;
+          if (s.position.z > 14) s.position.z -= 65 * 3.2;
+        }
+        for (const b of buildings) {
+          b.position.z += speed * dt;
+          if (b.position.z > 22) b.position.z -= 12 * 18;
+        }
+
+        // Spawn ahead
+        nextSpawnZ += speed * dt;
+        while (nextSpawnZ > -145) {
+          spawnPattern(-145);
+          nextSpawnZ -= 26;
+        }
+
+        // Horizontal lane lerp
+        const targetX = LANES[currentLane];
+        playerRoot.position.x = THREE.MathUtils.lerp(playerRoot.position.x, targetX, Math.min(1, dt * 16));
+
+        // Roll timer
+        if (rollTimer > 0) {
+          rollTimer = Math.max(0, rollTimer - dt);
+          playerRoot.scale.y = THREE.MathUtils.lerp(playerRoot.scale.y, 0.52, Math.min(1, dt * 20));
+        } else {
+          playerRoot.scale.y = THREE.MathUtils.lerp(playerRoot.scale.y, 1.0, Math.min(1, dt * 18));
+        }
+
+        // Vertical physics
+        const prevY = playerY;
+        if (!isGrounded) {
+          velY += GRAVITY * dt;
+          playerY += velY * dt;
+        }
+
+        // Check train roof landing & obstacle collisions
+        let landedOnRoof = false;
+        const px = playerRoot.position.x;
+        const pz = playerRoot.position.z;
+        const playerHeight = rollTimer > 0 ? 1.1 : 2.1;
+
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+          const ob = obstacles[i];
+          ob.mesh.position.z += speed * dt;
+
+          const oz = ob.mesh.position.z;
+          const ox = ob.mesh.position.x;
+
+          const overlapX = Math.abs(px - ox) < ob.halfW + 0.35;
+          const overlapZ = Math.abs(pz - oz) < ob.halfD + 0.45;
+
+          if (overlapX && overlapZ) {
+            if (ob.type === "train" && prevY >= ob.height - 0.35 && playerY <= ob.height && velY <= 0) {
+              playerY = ob.height;
+              velY = 0;
+              isGrounded = true;
+              landedOnRoof = true;
+            } else if (playerY < ob.height - 0.15 && playerY + playerHeight > 0.1) {
+              if (hoverboardTimer > 0) {
+                hoverboardTimer = 0;
+                invulnTimer = 1.4;
+                hoverboardMesh.visible = false;
+                scene.remove(ob.mesh);
+                obstacles.splice(i, 1);
+                playTone(220, 0.2, "sawtooth", 0.08);
+                continue;
+              } else if (invulnTimer <= 0) {
+                triggerGameOver();
+                break;
+              }
+            }
+          }
+
+          if (ob.mesh.position.z > 18) {
+            scene.remove(ob.mesh);
+            obstacles.splice(i, 1);
+          }
+        }
+
+        if (mode !== "playing") {
+          renderer.render(scene, camera);
+          return;
+        }
+
+        if (!landedOnRoof && playerY <= 0) {
+          playerY = 0;
+          velY = 0;
+          isGrounded = true;
+        } else if (!landedOnRoof && playerY > 0 && isGrounded) {
+          // Walked off roof edge
+          isGrounded = false;
+          velY = 0;
+        }
+
+        playerRoot.position.y = playerY;
+
+        // Running bobbing animation
+        const runPhase = now * 0.015;
+        runnerVisualSlot.position.y = isGrounded ? Math.abs(Math.sin(runPhase)) * 0.12 : 0;
+
+        // Police chaser follows lane & bobs
+        policeRoot.position.x = THREE.MathUtils.lerp(policeRoot.position.x, playerRoot.position.x, Math.min(1, dt * 7.5));
+        policeRoot.position.y = Math.abs(Math.sin(runPhase * 0.95)) * 0.14;
+        policeRoot.position.z = 5.0 + Math.sin(now * 0.004) * 0.45;
+
+        // Coins movement & collection
+        for (let i = coins.length - 1; i >= 0; i--) {
+          const c = coins[i];
+          c.mesh.position.z += speed * dt;
+          c.mesh.rotation.y += dt * 4.5;
+
+          const dx = Math.abs(c.mesh.position.x - px);
+          const dy = Math.abs(c.mesh.position.y - (playerY + 1.0));
+          const dz = Math.abs(c.mesh.position.z - pz);
+
+          if (!c.collected && dx < 1.15 && dy < 1.4 && dz < 1.25) {
+            c.collected = true;
+            runCoins += 1;
+            save.coins += 1;
+            coinsEl.textContent = save.coins;
+            persistSave();
+            playTone(880, 0.07, "sine", 0.06);
+            scene.remove(c.mesh);
+            coins.splice(i, 1);
+            continue;
+          }
+
+          if (c.mesh.position.z > 16) {
+            scene.remove(c.mesh);
+            coins.splice(i, 1);
+          }
+        }
+
+        // Smooth camera follow
+        const camTargetX = playerRoot.position.x * 0.65;
+        const camTargetY = 5.1 + playerY * 0.45;
+        camera.position.x = THREE.MathUtils.lerp(camera.position.x, camTargetX, Math.min(1, dt * 8));
+        camera.position.y = THREE.MathUtils.lerp(camera.position.y, camTargetY, Math.min(1, dt * 8));
+        camera.position.z = 8.2;
+        camera.lookAt(camera.position.x * 0.7, 1.8 + playerY * 0.35, -12);
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
