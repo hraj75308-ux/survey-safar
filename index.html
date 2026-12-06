@@ -473,7 +473,7 @@
       <div class="modal-row">
         <div>
           <div style="font-weight:700;">Sound Effects</div>
-          <div style="font-size:12px;color:#94a3b8;">Helicopter, train &amp; coin audio</div>
+          <div style="font-size:12px;color:#94a3b8;">Jump, helicopter, train &amp; coin audio</div>
         </div>
         <button id="sound-toggle-btn" class="btn action-btn">ON</button>
       </div>
@@ -580,7 +580,7 @@
     import * as THREE from "three";
     import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
-    const STORAGE_KEY = "survey_safar_3d_save_v8";
+    const STORAGE_KEY = "survey_safar_3d_save_v9";
     const defaultSave = {
       coins: 150,
       bestScore: 0,
@@ -668,6 +668,8 @@
     const LANE_WIDTH = 3.2;
     const LANES = [-LANE_WIDTH, 0, LANE_WIDTH];
     const TRACK_LENGTH = 230;
+    const GRAVITY = -36;
+    const JUMP_VEL = 14.5;
     const HANG_RUNNER_Y = 5.4;
 
     const ground = new THREE.Mesh(
@@ -943,7 +945,6 @@
       return coin;
     }
 
-    // Clean runner & police rigs (used immediately so there is never an ugly raw box)
     function createCleanRunnerRig() {
       const group = new THREE.Group();
       const jacketMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.45 });
@@ -1189,6 +1190,8 @@
     let mode = "menu"; // "menu" | "playing" | "gameover"
     let currentLane = 1;
     let playerY = 0;
+    let velY = 0;
+    let isGrounded = true;
     let speed = 18.0;
     let score = 0;
     let hoverboardTimer = 0;
@@ -1270,6 +1273,8 @@
     function resetPositions() {
       currentLane = 1;
       playerY = 0;
+      velY = 0;
+      isGrounded = true;
       hoverboardTimer = 0;
       flyTimer = 0;
       invulnTimer = 0;
@@ -1299,7 +1304,6 @@
       refreshUI();
     }
 
-    // Start immediately with zero delay
     function startGame() {
       goModal.classList.remove("open");
       menuOverlay.classList.add("hidden");
@@ -1342,6 +1346,15 @@
       }
     }
 
+    function jump() {
+      if (mode !== "playing" || flyTimer > 0) return;
+      if (isGrounded) {
+        velY = JUMP_VEL;
+        isGrounded = false;
+        playTone(480, 0.11, "sine", 0.07);
+      }
+    }
+
     function activateHoverboard() {
       if (mode !== "playing") return;
       if (hoverboardTimer <= 0 && flyTimer <= 0 && save.hoverboards > 0) {
@@ -1357,58 +1370,56 @@
     function startHelicopterFlight() {
       flyTimer = FLY_DURATION;
       invulnTimer = FLY_DURATION + 1.2;
+      isGrounded = false;
       refreshUI();
       showToast("Hanging Under Helicopter!");
       playTone(760, 0.24, "sawtooth", 0.09);
     }
 
-    // Keyboard left/right only (plus H for board)
+    // Keyboard controls
     window.addEventListener("keydown", (e) => {
-      if (["ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
+      if (["ArrowLeft", "ArrowRight", "ArrowUp", "Space"].includes(e.code)) {
         e.preventDefault();
       }
       if (e.code === "ArrowLeft" || e.code === "KeyA") moveLane(-1);
       else if (e.code === "ArrowRight" || e.code === "KeyD") moveLane(1);
+      else if (e.code === "ArrowUp" || e.code === "KeyW" || e.code === "Space") jump();
       else if (e.code === "KeyH") activateHoverboard();
     });
 
-    // Touch screen left/right move (swipe left/right or tap left/right half of screen; no jump)
-    let touchStartX = 0;
+    // Touch & pointer controls: tap anywhere/runner to jump, swipe left/right to move lanes
+    let pointerDownX = 0;
+    let pointerDownY = 0;
+    let pointerDownTime = 0;
     let lastTapTime = 0;
 
-    canvas.addEventListener(
-      "touchstart",
-      (e) => {
-        if (!e.touches.length || mode !== "playing") return;
-        const t = e.touches[0];
-        touchStartX = t.clientX;
+    canvas.addEventListener("pointerdown", (e) => {
+      if (mode !== "playing") return;
+      pointerDownX = e.clientX;
+      pointerDownY = e.clientY;
+      pointerDownTime = Date.now();
 
-        const now = Date.now();
-        if (now - lastTapTime < 260) {
-          activateHoverboard();
-        }
-        lastTapTime = now;
-      },
-      { passive: true }
-    );
+      const now = Date.now();
+      if (now - lastTapTime < 260) {
+        activateHoverboard();
+      }
+      lastTapTime = now;
+    });
 
-    canvas.addEventListener(
-      "touchend",
-      (e) => {
-        if (!e.changedTouches.length || mode !== "playing") return;
-        const t = e.changedTouches[0];
-        const dx = t.clientX - touchStartX;
+    canvas.addEventListener("pointerup", (e) => {
+      if (mode !== "playing") return;
+      const dx = e.clientX - pointerDownX;
+      const dy = e.clientY - pointerDownY;
+      const elapsed = Date.now() - pointerDownTime;
 
-        if (Math.abs(dx) > 18) {
-          moveLane(dx > 0 ? 1 : -1);
-        } else {
-          // Single touch left/right side moves idhar-udhar
-          if (t.clientX < window.innerWidth * 0.45) moveLane(-1);
-          else if (t.clientX > window.innerWidth * 0.55) moveLane(1);
-        }
-      },
-      { passive: true }
-    );
+      if (Math.abs(dx) > 26 && Math.abs(dx) > Math.abs(dy)) {
+        moveLane(dx > 0 ? 1 : -1);
+      } else if (Math.abs(dx) <= 26 && Math.abs(dy) <= 35 && elapsed < 450) {
+        jump();
+      } else if (dy < -24) {
+        jump();
+      }
+    });
 
     document.getElementById("play-btn").addEventListener("click", startGame);
     document.getElementById("retry-btn").addEventListener("click", startGame);
@@ -1550,6 +1561,8 @@
           }
           refreshUI();
           if (flyTimer === 0) {
+            isGrounded = false;
+            velY = -3;
             showToast("Landing...");
           }
         }
@@ -1581,16 +1594,19 @@
         const targetX = LANES[currentLane];
         playerRoot.position.x = THREE.MathUtils.lerp(playerRoot.position.x, targetX, Math.min(1, dt * 16));
 
+        const prevY = playerY;
         if (flyTimer > 0) {
           playerY = THREE.MathUtils.lerp(playerY, HANG_RUNNER_Y + Math.sin(now * 0.008) * 0.22, Math.min(1, dt * 7));
-        } else {
-          playerY = THREE.MathUtils.lerp(playerY, 0, Math.min(1, dt * 10));
+          velY = 0;
+        } else if (!isGrounded) {
+          velY += GRAVITY * dt;
+          playerY += velY * dt;
         }
-        playerRoot.position.y = playerY;
 
         const px = playerRoot.position.x;
         const pz = playerRoot.position.z;
 
+        let landedOnRoof = false;
         for (let i = obstacles.length - 1; i >= 0; i--) {
           const ob = obstacles[i];
           const relSpeed = speed + (ob.moveDir || 0) * (ob.trainSpeed || 0);
@@ -1602,18 +1618,26 @@
           if (flyTimer <= 0) {
             const overlapX = Math.abs(px - ox) < ob.halfW + 0.35;
             const overlapZ = Math.abs(pz - oz) < ob.halfD + 0.45;
-            if (overlapX && overlapZ && playerY < ob.height - 0.1) {
-              if (hoverboardTimer > 0) {
-                hoverboardTimer = 0;
-                invulnTimer = 1.4;
-                refreshUI();
-                scene.remove(ob.mesh);
-                obstacles.splice(i, 1);
-                playTone(220, 0.2, "sawtooth", 0.08);
-                continue;
-              } else if (invulnTimer <= 0) {
-                triggerGameOver();
-                break;
+
+            if (overlapX && overlapZ) {
+              if (ob.type === "train" && prevY >= ob.height - 0.35 && playerY <= ob.height && velY <= 0) {
+                playerY = ob.height;
+                velY = 0;
+                isGrounded = true;
+                landedOnRoof = true;
+              } else if (playerY < ob.height - 0.1) {
+                if (hoverboardTimer > 0) {
+                  hoverboardTimer = 0;
+                  invulnTimer = 1.4;
+                  refreshUI();
+                  scene.remove(ob.mesh);
+                  obstacles.splice(i, 1);
+                  playTone(220, 0.2, "sawtooth", 0.08);
+                  continue;
+                } else if (invulnTimer <= 0) {
+                  triggerGameOver();
+                  break;
+                }
               }
             }
           }
@@ -1656,9 +1680,22 @@
           }
         }
 
+        if (flyTimer <= 0) {
+          if (!landedOnRoof && playerY <= 0) {
+            playerY = 0;
+            velY = 0;
+            isGrounded = true;
+          } else if (!landedOnRoof && playerY > 0 && isGrounded) {
+            isGrounded = false;
+            velY = 0;
+          }
+        }
+
+        playerRoot.position.y = playerY;
+
         const runPhase = now * 0.015;
         animateLimbs(runPhase);
-        runnerVisualSlot.position.y = flyTimer <= 0 ? Math.abs(Math.sin(runPhase)) * 0.1 : 0;
+        runnerVisualSlot.position.y = isGrounded && flyTimer <= 0 ? Math.abs(Math.sin(runPhase)) * 0.1 : 0;
 
         policeRoot.position.x = THREE.MathUtils.lerp(policeRoot.position.x, playerRoot.position.x, Math.min(1, dt * 10));
         policeRoot.position.y = Math.abs(Math.sin(runPhase * 0.95)) * 0.12;
