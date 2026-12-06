@@ -74,7 +74,7 @@
     }
 
     .surf-score-box {
-      background: rgba(15, 10, 35, 0.72);
+      background: rgba(15, 10, 35, 0.75);
       border: 2px solid rgba(255, 255, 255, 0.35);
       border-radius: 12px;
       padding: 6px 14px;
@@ -173,14 +173,14 @@
     }
 
     .countdown-title {
-      font-size: clamp(28px, 6vw, 48px);
+      font-size: clamp(24px, 5vw, 40px);
       font-weight: 900;
       color: #ffffff;
       text-shadow: 0 4px 0 #1e1b4b, 0 8px 20px rgba(0, 0, 0, 0.65);
     }
 
     .countdown-num {
-      font-size: clamp(46px, 9vw, 76px);
+      font-size: clamp(42px, 8vw, 68px);
       font-weight: 900;
       color: #facc15;
       text-shadow: 0 5px 0 #78350f, 0 10px 24px rgba(0, 0, 0, 0.7);
@@ -497,7 +497,7 @@
     <button id="shop-btn" class="btn surf-nav-btn">SHOP</button>
   </div>
 
-  <div id="status-tag">Loading assets...</div>
+  <div id="status-tag">Loading 3D models...</div>
 
   <!-- Settings Modal -->
   <div id="settings-modal" class="modal-backdrop">
@@ -616,7 +616,7 @@
     import * as THREE from "three";
     import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
-    const STORAGE_KEY = "survey_safar_3d_save_v6";
+    const STORAGE_KEY = "survey_safar_3d_save_v7";
     const defaultSave = {
       coins: 150,
       bestScore: 0,
@@ -671,7 +671,7 @@
       } catch {}
     }
 
-    // Scene setup with purple-pink twilight Subway Surfers vibe
+    // Scene setup
     const canvas = document.getElementById("game-canvas");
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -686,8 +686,8 @@
 
     const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 250);
 
-    // Lights with warm gold accent
-    const hemiLight = new THREE.HemisphereLight(0xffb4e6, 0x2a1847, 1.25);
+    // Lights
+    const hemiLight = new THREE.HemisphereLight(0xffb4e6, 0x2a1847, 1.3);
     hemiLight.position.set(0, 50, 0);
     scene.add(hemiLight);
 
@@ -745,7 +745,7 @@
       sleepers.push(sleeper);
     }
 
-    // Scenery buildings with golden trim accents
+    // Scenery buildings
     const buildings = [];
     const bldgColors = [0x462269, 0x562678, 0x371b54, 0x632b82];
     const trimMat = new THREE.MeshStandardMaterial({
@@ -769,7 +769,6 @@
       bldg.castShadow = true;
       bldg.receiveShadow = true;
 
-      // Golden vertical accent pillar
       const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.32, h * 0.85, 0.32), trimMat);
       pillar.position.set(-side * (w * 0.44), 0, dLen * 0.42);
       bldg.add(pillar);
@@ -827,7 +826,7 @@
     menuBackdropGroup.add(wallMesh, bagMesh);
     scene.add(menuBackdropGroup);
 
-    // Subway Surfers style rounded-roof train builder (like reference screenshot)
+    // Wide rounded-roof Subway Surfers style train
     const trainShellMat = new THREE.MeshStandardMaterial({
       color: 0x3f2e78,
       metalness: 0.35,
@@ -841,23 +840,22 @@
     const trainWindowMat = new THREE.MeshStandardMaterial({
       color: 0xfde047,
       emissive: 0xf59e0b,
-      emissiveIntensity: 0.75,
+      emissiveIntensity: 0.8,
       roughness: 0.2
     });
 
-    function createSubwayRoundedTrainMesh(width, height, length) {
+    function createWideRoundedTrainMesh(width, height, length) {
       const g = new THREE.Group();
-
-      // Curved cross-section ExtrudeGeometry along Z
       const halfW = width * 0.5;
       const bodyTopY = height - 0.55;
+
       const shape = new THREE.Shape();
-      shape.moveTo(-halfW, 0.35);
+      shape.moveTo(-halfW, 0.36);
       shape.lineTo(-halfW, bodyTopY);
-      shape.quadraticCurveTo(-halfW, height, -halfW * 0.45, height);
-      shape.lineTo(halfW * 0.45, height);
+      shape.quadraticCurveTo(-halfW, height, -halfW * 0.48, height);
+      shape.lineTo(halfW * 0.48, height);
       shape.quadraticCurveTo(halfW, height, halfW, bodyTopY);
-      shape.lineTo(halfW, 0.35);
+      shape.lineTo(halfW, 0.36);
       shape.closePath();
 
       const extrudeGeo = new THREE.ExtrudeGeometry(shape, {
@@ -868,23 +866,20 @@
         bevelSize: 0.08,
         bevelThickness: 0.12
       });
-      // Center along Z
       extrudeGeo.translate(0, 0, -length * 0.5);
 
       const shell = new THREE.Mesh(extrudeGeo, trainShellMat);
       shell.castShadow = true;
       shell.receiveShadow = true;
 
-      // Dark bottom chassis / wheels skirt
-      const chassis = new THREE.Mesh(new THREE.BoxGeometry(width - 0.1, 0.38, length + 0.15), trainChassisMat);
+      const chassis = new THREE.Mesh(new THREE.BoxGeometry(width - 0.06, 0.38, length + 0.16), trainChassisMat);
       chassis.position.set(0, 0.2, 0);
       chassis.castShadow = true;
 
       g.add(shell, chassis);
 
-      // Glowing yellow side windows along both left and right sides
-      const numWindows = Math.max(2, Math.floor(length / 3.4));
-      const winGeo = new THREE.BoxGeometry(0.08, 0.72, 1.35);
+      const numWindows = Math.max(2, Math.floor(length / 3.2));
+      const winGeo = new THREE.BoxGeometry(0.1, 0.76, 1.45);
       for (let i = 0; i < numWindows; i++) {
         const wz = -length * 0.36 + (i / Math.max(1, numWindows - 1)) * (length * 0.72);
         for (const side of [-1, 1]) {
@@ -996,50 +991,57 @@
       return coin;
     }
 
-    // Fallback characters
-    function createFallbackRunner() {
+    // Stylized 3D character builders (used cleanly until GLB is ready)
+    function createStylizedRunner() {
       const group = new THREE.Group();
-      const body = new THREE.Mesh(
-        new THREE.BoxGeometry(0.85, 1.15, 0.5),
-        new THREE.MeshStandardMaterial({ color: 0xec4899 })
-      );
-      body.position.y = 1.05;
-      body.castShadow = true;
+      const jacketMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.5 });
+      const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.6 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.5 });
+      const capMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.4 });
 
-      const head = new THREE.Mesh(
-        new THREE.BoxGeometry(0.65, 0.65, 0.65),
-        new THREE.MeshStandardMaterial({ color: 0xfde68a })
-      );
-      head.position.y = 1.98;
+      const legs = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.78, 0.42), pantsMat);
+      legs.position.y = 0.39;
+      legs.castShadow = true;
+
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.85, 0.46), jacketMat);
+      torso.position.y = 1.2;
+      torso.castShadow = true;
+
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.62, 0.62), skinMat);
+      head.position.y = 1.94;
       head.castShadow = true;
 
-      group.add(body, head);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.22, 0.72), capMat);
+      cap.position.set(0, 2.28, -0.04);
+      cap.castShadow = true;
+
+      group.add(legs, torso, head, cap);
       return group;
     }
 
-    function createFallbackPolice() {
+    function createStylizedPolice() {
       const group = new THREE.Group();
-      const coat = new THREE.Mesh(
-        new THREE.BoxGeometry(0.95, 1.25, 0.55),
-        new THREE.MeshStandardMaterial({ color: 0x1d4ed8 })
-      );
-      coat.position.y = 1.1;
-      coat.castShadow = true;
+      const uniformMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.5 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.5 });
+      const capMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 });
 
-      const head = new THREE.Mesh(
-        new THREE.BoxGeometry(0.68, 0.68, 0.68),
-        new THREE.MeshStandardMaterial({ color: 0xd97706 })
-      );
-      head.position.y = 2.08;
+      const legs = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.85, 0.46), capMat);
+      legs.position.y = 0.425;
+      legs.castShadow = true;
+
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.95, 0.52), uniformMat);
+      torso.position.y = 1.32;
+      torso.castShadow = true;
+
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.66, 0.66), skinMat);
+      head.position.y = 2.12;
       head.castShadow = true;
 
-      const cap = new THREE.Mesh(
-        new THREE.BoxGeometry(0.76, 0.24, 0.78),
-        new THREE.MeshStandardMaterial({ color: 0x0f172a })
-      );
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.24, 0.78), capMat);
       cap.position.y = 2.52;
+      cap.castShadow = true;
 
-      group.add(coat, head, cap);
+      group.add(legs, torso, head, cap);
       return group;
     }
 
@@ -1072,7 +1074,7 @@
     const playerRoot = new THREE.Group();
     const runnerVisualSlot = new THREE.Group();
     playerRoot.add(runnerVisualSlot);
-    runnerVisualSlot.add(createFallbackRunner());
+    runnerVisualSlot.add(createStylizedRunner());
 
     const hoverboardMesh = new THREE.Mesh(
       new THREE.BoxGeometry(0.95, 0.14, 2.1),
@@ -1092,55 +1094,50 @@
     const policeRoot = new THREE.Group();
     const policeVisualSlot = new THREE.Group();
     policeRoot.add(policeVisualSlot);
-    policeVisualSlot.add(createFallbackPolice());
+    policeVisualSlot.add(createStylizedPolice());
     scene.add(policeRoot);
 
-    // Load GLB models
+    // Load GLB models with instant retry if slow
     const gltfLoader = new GLTFLoader();
     let runnerLoaded = false;
     let policeLoaded = false;
     const statusTag = document.getElementById("status-tag");
 
     function updateStatusTag() {
-      const rTxt = runnerLoaded ? "runner.glb ✓" : "runner.glb (fallback)";
-      const pTxt = policeLoaded ? "polic.glb ✓" : "polic.glb (fallback)";
-      statusTag.textContent = `Assets: ${rTxt} • ${pTxt}`;
+      const rTxt = runnerLoaded ? "runner.glb ✓" : "runner.glb";
+      const pTxt = policeLoaded ? "polic.glb ✓" : "polic.glb";
+      statusTag.textContent = `3D: ${rTxt} • ${pTxt}`;
     }
     updateStatusTag();
 
-    gltfLoader.load(
-      "./runner.glb",
-      (gltf) => {
-        const model = normalizeModel(gltf.scene, 2.25);
-        model.rotation.y = Math.PI;
-        runnerVisualSlot.clear();
-        runnerVisualSlot.add(model);
-        runnerLoaded = true;
-        updateStatusTag();
-      },
-      undefined,
-      () => {
-        runnerLoaded = false;
-        updateStatusTag();
-      }
-    );
+    function loadGlbWithRetry(url, targetHeight, slot, onSuccess, retries = 2) {
+      gltfLoader.load(
+        url,
+        (gltf) => {
+          const model = normalizeModel(gltf.scene, targetHeight);
+          model.rotation.y = Math.PI;
+          slot.clear();
+          slot.add(model);
+          onSuccess();
+          updateStatusTag();
+        },
+        undefined,
+        () => {
+          if (retries > 0) {
+            setTimeout(() => loadGlbWithRetry(url, targetHeight, slot, onSuccess, retries - 1), 600);
+          } else {
+            updateStatusTag();
+          }
+        }
+      );
+    }
 
-    gltfLoader.load(
-      "./polic.glb",
-      (gltf) => {
-        const model = normalizeModel(gltf.scene, 2.45);
-        model.rotation.y = Math.PI;
-        policeVisualSlot.clear();
-        policeVisualSlot.add(model);
-        policeLoaded = true;
-        updateStatusTag();
-      },
-      undefined,
-      () => {
-        policeLoaded = false;
-        updateStatusTag();
-      }
-    );
+    loadGlbWithRetry("./runner.glb", 2.25, runnerVisualSlot, () => {
+      runnerLoaded = true;
+    });
+    loadGlbWithRetry("./polic.glb", 2.45, policeVisualSlot, () => {
+      policeLoaded = true;
+    });
 
     // World entities
     const obstacles = [];
@@ -1180,15 +1177,15 @@
         const len = 15;
         const h = 3.25;
         const moveDir = patternType === 4 ? 1 : -1;
-        const trainSpeed = moveDir > 0 ? 5.2 : 3.8;
-        const mesh = createSubwayRoundedTrainMesh(2.35, h, len);
+        const trainSpeed = moveDir > 0 ? 5.5 : 4.2;
+        const mesh = createWideRoundedTrainMesh(2.85, h, len);
         mesh.position.set(LANES[laneA], 0, zStart);
         scene.add(mesh);
         obstacles.push({
           mesh,
           type: "train",
           lane: laneA,
-          halfW: 1.18,
+          halfW: 1.42,
           height: h,
           halfD: len * 0.5,
           moveDir,
@@ -1204,34 +1201,34 @@
       } else if (patternType === 1) {
         const len = 1.2;
         const h = 1.25;
-        const mesh = new THREE.Mesh(new THREE.BoxGeometry(2.3, h, len), barrierMat);
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(2.6, h, len), barrierMat);
         mesh.position.set(LANES[laneA], h * 0.5, zStart);
         mesh.castShadow = true;
         mesh.receiveShadow = true;
         scene.add(mesh);
-        obstacles.push({ mesh, type: "barrier", lane: laneA, halfW: 1.15, height: h, halfD: len * 0.5, moveDir: 0, trainSpeed: 0 });
+        obstacles.push({ mesh, type: "barrier", lane: laneA, halfW: 1.3, height: h, halfD: len * 0.5, moveDir: 0, trainSpeed: 0 });
 
         spawnHeliPickupAt(laneA, 2.55, zStart);
         for (let k = -1; k <= 1; k++) {
           spawnCoinAt(laneB, 1.1, zStart + k * 2.5);
         }
       } else if (patternType === 2) {
-        const len = 11;
-        const h = 3.1;
+        const len = 12;
+        const h = 3.15;
         for (const l of [laneA, laneB]) {
           const moveDir = l === laneA ? 1 : -1;
-          const mesh = createSubwayRoundedTrainMesh(2.35, h, len);
+          const mesh = createWideRoundedTrainMesh(2.85, h, len);
           mesh.position.set(LANES[l], 0, zStart);
           scene.add(mesh);
           obstacles.push({
             mesh,
             type: "train",
             lane: l,
-            halfW: 1.18,
+            halfW: 1.42,
             height: h,
             halfD: len * 0.5,
             moveDir,
-            trainSpeed: 4.0
+            trainSpeed: 4.4
           });
         }
         const clearLane = 3 - laneA - laneB;
@@ -1255,7 +1252,7 @@
     let velY = 0;
     let isGrounded = true;
     let rollTimer = 0;
-    let speed = 17.5;
+    let speed = 18.0;
     let score = 0;
     let hoverboardTimer = 0;
     let flyTimer = 0;
@@ -1346,7 +1343,7 @@
       hoverboardTimer = 0;
       flyTimer = 0;
       invulnTimer = 0;
-      speed = 17.5;
+      speed = 18.0;
       score = 0;
       nextSpawnZ = -32;
       spawnCounter = 0;
@@ -1377,7 +1374,7 @@
       menuOverlay.classList.add("hidden");
       bottomNav.style.display = "none";
       mode = "countdown";
-      countdownTimer = 2.1;
+      countdownTimer = 1.25;
       countdownNum.textContent = "3";
       resetPositions();
       playTone(520, 0.1, "triangle", 0.08);
@@ -1601,6 +1598,17 @@
     resetPositions();
     let lastTime = performance.now();
 
+    function updateContinuousTrains(dt, activeSpeed) {
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const ob = obstacles[i];
+        const relSpeed = activeSpeed + (ob.moveDir || 0) * (ob.trainSpeed || 0);
+        ob.mesh.position.z += relSpeed * dt;
+        if (ob.mesh.position.z > 24) {
+          ob.mesh.position.z = -155 - Math.random() * 25;
+        }
+      }
+    }
+
     function animate(now) {
       requestAnimationFrame(animate);
       const dt = Math.min((now - lastTime) / 1000, 0.05);
@@ -1610,6 +1618,12 @@
         const t = now * 0.0022;
         playerRoot.position.set(0.65, Math.abs(Math.sin(t * 2)) * 0.14, 0.4);
         policeRoot.position.set(-1.35, Math.abs(Math.cos(t * 2)) * 0.12, 2.3);
+        // Keep trains & sleepers moving in background even on homepage
+        for (const s of sleepers) {
+          s.position.z += 10 * dt;
+          if (s.position.z > 14) s.position.z -= 65 * 3.2;
+        }
+        updateContinuousTrains(dt, 10);
         camera.position.set(0.75 + Math.sin(t * 0.3) * 0.45, 3.25, 7.2);
         camera.lookAt(0, 1.65, -2.2);
         renderer.render(scene, camera);
@@ -1618,13 +1632,19 @@
 
       if (mode === "countdown") {
         countdownTimer -= dt;
-        const countVal = Math.max(1, Math.ceil(countdownTimer * 1.4));
+        const countVal = Math.max(1, Math.ceil(countdownTimer * 2.4));
         countdownNum.textContent = String(Math.min(3, countVal));
         const runPhase = now * 0.015;
         runnerVisualSlot.position.y = Math.abs(Math.sin(runPhase)) * 0.1;
         policeRoot.position.x = THREE.MathUtils.lerp(policeRoot.position.x, playerRoot.position.x, Math.min(1, dt * 10));
         policeRoot.position.y = Math.abs(Math.sin(runPhase * 0.95)) * 0.12;
         policeRoot.position.z = 3.3;
+
+        for (const s of sleepers) {
+          s.position.z += 12 * dt;
+          if (s.position.z > 14) s.position.z -= 65 * 3.2;
+        }
+        updateContinuousTrains(dt, 12);
 
         if (countdownTimer <= 0) {
           mode = "playing";
